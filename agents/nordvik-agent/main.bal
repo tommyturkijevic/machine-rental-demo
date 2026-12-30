@@ -66,7 +66,7 @@ service / on new http:Listener(8000, timeout = 180) {
         }
         time:Utc now = time:utcAddSeconds(time:utcNow(), 3600);
         int weekday = (<int>now[0] / 86400 + 3) % 7;                 // Monday = 0
-        string query = string `Context: today is ${day(now, 0)}, tomorrow ${day(now, 1)}, next week is ${day(now, 7 - weekday)} to ${day(now, 11 - weekday)}. ${q.about is string ? "The screen shows " + <string>q.about + ". " : ""}Answer in ${q.lang == "sv" ? "Swedish" : "English"}.${"\n"}${q.message}`;
+        string query = string `Context: today is ${day(now, 0)}, tomorrow ${day(now, 1)}, next week is ${day(now, 7 - weekday)} to ${day(now, 11 - weekday)}. ${q.about is string ? "The screen shows " + <string>q.about + ". " : ""}Answer in the language of the message below; if that is unclear, in ${q.lang == "sv" ? "Swedish" : "English"}.${"\n"}${q.message}`;
         ai:Trace|ai:Error r = (check agent()).run(query, q.sessionId, ctx);
         ai:ChatAssistantMessage|ai:Error out = r is ai:Trace ? r.output : r;
         if out is ai:Error && out.toString().includes("malformed arguments") {        // the model sometimes writes arguments that are not JSON; one fresh attempt

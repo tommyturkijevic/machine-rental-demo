@@ -1,4 +1,5 @@
 FROM ballerina/ballerina:2201.14.1 AS build
+LABEL nordvik.demo=1
 USER root
 WORKDIR /src
 COPY Ballerina.toml Dependencies.toml ./

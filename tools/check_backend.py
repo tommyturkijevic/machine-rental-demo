@@ -6,7 +6,7 @@ bad = 0
 def ok(name, cond, got=""):
     global bad; bad += not cond; print(("\033[32m✓\033[0m " if cond else "\033[31m✗\033[0m ") + name + ("" if cond else f"   got: {str(got)[:400]}"))
 WHO = ["erik", "anna", "maria", "johan", "karim", "sara", "peter", "lena"]
-with cf.ThreadPoolExecutor(2) as ex: T = dict(zip(WHO, ex.map(user_token, WHO)))
+with cf.ThreadPoolExecutor(1) as ex: T = dict(zip(WHO, ex.map(user_token, WHO)))
 def c(who, method, path, data=None): return call(method, path, T.get(who, who), data)
 mcp_url = "http://api.nordvik.localhost:8080"
 s, me = c("erik", "GET", "/me"); MON = dt.date.fromisoformat(me["nextMonday"]); FRI = MON + dt.timedelta(4); TOM = dt.date.fromisoformat(me["today"]) + dt.timedelta(1)
@@ -27,6 +27,9 @@ s, b = c("erik", "POST", "/bookings", req); bid = b.get("id"); ok("Erik sends B-
 s, r = c("erik", "POST", f"/bookings/{bid}/confirm"); ok("Erik cannot confirm it himself", s == 403, r)
 s, r = c("erik", "POST", "/bookings", {**req, "projectId": "PRJ-SJOB-1"}); ok("no booking on another company's project", s == 404, r)
 
+s, r = c("peter", "GET", "/customers"); ok("customer accounts open for Peter", s == 200 and len(r) > 0, r)
+s, r = c("peter", "GET", f"/customers/{r[0]['id']}") if s == 200 else (s, r); ok("one account opens, with limit and exposure", s == 200 and "creditLimit" in r and "exposure" in r, r)
+
 # agents
 obo = {}
 for agent, who, scope in [("agent-booking-assistant", "erik", "catalog:read booking:read booking:request"), ("agent-quote-upsell", "johan", "catalog:read booking:read quote:read quote:draft customer:read"), ("agent-damage-triage", "peter", "booking:read damage:read damage:assess damage:charge machine:ground maintenance:plan maintenance:read"), ("agent-logistics-planner", "peter", "logistics:read logistics:plan route:dispatch")]: obo[agent] = obo_token(agent, who, scope)
@@ -45,6 +48,9 @@ def val(r):
     except Exception: return r
 if "--no-mcp" not in sys.argv:
     r = tool("agent-booking-assistant", "searchCatalog", {"text": "saxlift"}); ok("MCP: the assistant finds lifts", not r.get("isError") and len(val(r)) >= 2, r)
+    r = tool("agent-booking-assistant", "searchCatalog", {"category": "minigrävare"}); ok("MCP: a machine name given as the category still finds it", not r.get("isError") and len(val(r)) == 2, r)
+    r = tool("agent-booking-assistant", "searchCatalog", {"text": "scissor lift"}); ok("MCP: English words find Swedish names", not r.get("isError") and len(val(r)) == 3, r)
+    ok("MCP: no match is an explained error, not an empty list", refused(tool("agent-booking-assistant", "searchCatalog", {"text": "rymdraket"}), "says nothing about availability"))
     ok("MCP: a tool of another agent is refused", refused(tool("agent-booking-assistant", "draftDamageAssessment", {"damageReportId": "DR-2027-0019", "severity": "MINOR", "likelyCause": "x", "estimatedCost": 1, "proposedCharge": 1}), "people decide"))
     ok("MCP: another company's booking is refused", refused(tool("agent-booking-assistant", "getBookingStatus", {"bookingId": "B-2027-000125"}), "not found"))
     ok("MCP: a person's own token is refused", refused(tool(T["erik"], "searchCatalog", {}), "for agents"))

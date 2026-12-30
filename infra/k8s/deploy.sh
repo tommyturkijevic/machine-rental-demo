@@ -17,11 +17,12 @@ base() {
 # Builds in the VM, and imports into k3d only when the image changed. Prints the image id.
 image() { # image <name> <context>
   local id have
-  build() { docker build -q -t "nordvik/$1:dev" "$2" >"$TMP/$1.log" 2>&1; }
+  build() { docker build -q --label nordvik.demo=1 -t "nordvik/$1:dev" "$2" >"$TMP/$1.log" 2>&1; }
   build "$@" || { sleep 5; build "$@"; } || { echo "✗ image nordvik/$1:dev was not built:" >&2; tail -40 "$TMP/$1.log" >&2; return 1; }     # twice: a download can fail
   id="$(docker image inspect -f '{{.Id}}' "nordvik/$1:dev")"
   have="$(docker exec "$CTX-server-0" crictl inspecti -o go-template --template '{{.status.id}}' "docker.io/nordvik/$1:dev" 2>/dev/null || true)"
   [ "$id" = "$have" ] || k3d image import "nordvik/$1:dev" -c "$CLUSTER" >/dev/null 2>&1 || { echo "✗ import of nordvik/$1:dev failed" >&2; return 1; }
+  docker image prune -f --filter label=nordvik.demo=1 --filter until=1h >/dev/null 2>&1 || true      # this demo's own superseded images, nobody else's
   echo "$id"
 }
 # Marks a deployment with a fingerprint, so its pods restart only when the image or its configuration changed.

@@ -1,4 +1,5 @@
 FROM node:24-alpine AS build
+LABEL nordvik.demo=1
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund --fetch-timeout=20000 --fetch-retries=5

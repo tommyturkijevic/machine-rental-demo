@@ -5,7 +5,7 @@ import nordvik as n
 def http(url, want=(200,)):
     s, _, b = n.req("GET", url, timeout=15); return s in want, f"HTTP {s}"
 def people():
-    with cf.ThreadPoolExecutor(2) as ex: names = [n.call("GET", "/me", t)[1]["name"] for t in ex.map(n.user_token, n.PEOPLE)]
+    with cf.ThreadPoolExecutor(1) as ex: names = [n.call("GET", "/me", t)[1]["name"] for t in ex.map(n.user_token, n.PEOPLE)]
     return len(names) == 8, f"{len(names)} of 8"
 def tokens():
     ids = [n.claims(n.agent_token(a)) for a in n.AGENTS]; got = [c.get("client_id") or c.get("sub") for c in ids]; return got == list(n.AGENTS), ", ".join(map(str, got))

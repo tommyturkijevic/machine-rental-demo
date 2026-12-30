@@ -9,7 +9,7 @@ Labels: `# verify` = confirm in Phase 0. *proposed* = design choice.
 Tasks:
 1. Check tools: Colima, Docker, k3d, kubectl, Helm, mkcert, Ballerina, the gateway CLI, Python 3 + Faker, Node.js, `psql`, `jq`, `curl`, `lsof`.
 2. Copy `.env.example` to `.env`; fill secrets and the image placeholders listed in `OPEN_ITEMS.md`.
-3. Start one Colima VM: `colima start --profile amp --vm-type=vz --vz-rosetta --network-address --cpu 6 --memory 12 --disk 80` (`# verify`).
+3. Start one Colima VM: `colima start --profile amp --vm-type=vz --vz-rosetta --network-address --cpu 8 --memory 18 --disk 80` (`# verify`).
 4. Create Agent Manager's quick-start cluster with the 7443 mapping; install Traefik in `rental-edge`; mkcert wildcard for `*.nordvik.localhost`.
 5. Work through every unverified item in `OPEN_ITEMS.md` and record results in `docs/VERIFICATION_LOG.md`.
 

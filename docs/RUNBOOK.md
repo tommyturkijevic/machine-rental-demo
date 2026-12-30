@@ -1,0 +1,38 @@
+# Runbook
+
+| I want to | Command |
+|---|---|
+| Start everything, or repair it | `./up.sh` |
+| Put the example data back to the start | `./up.sh --reseed` |
+| Run every check, with live model calls | `./up.sh --verify` (reseeds afterwards) |
+| Play the recorded walkthrough | `demorun/run.sh` |
+| Check quickly before a demo | `python3 tools/ready.py` |
+| Stop Nordvik, keep its data | `./down.sh` |
+| Also stop the VM, and every demo in it | `./down.sh --vm` |
+| Delete Nordvik for good | `./down.sh --purge` (asks first) |
+
+## Another laptop
+
+1. Clone the repository, copy `.env.example` to `.env`, and fill in `OPENROUTER_API_KEY` and the `CL_*` lines. Never commit `.env`.
+2. `./up.sh`. On an empty machine it also installs Agent Manager.
+
+The VM gets 18 GB, which leaves about 6 GB for macOS and the browser on a 24 GB Mac. Another size: `VM_MEM=16 ./up.sh`. An existing VM grows when it starts, so run `./down.sh --vm` first.
+
+## Disk
+
+An agent build takes some GB for a moment. Below about 8 GB free, Kubernetes evicts pods of every demo in the VM and starts nothing new until the space has been back for five minutes. So the agents are built one at a time, and `up.sh` waits for 12 GB before each build.
+
+See what is there:
+
+    docker --context colima-agent-manager system df
+
+Images without a name are left over from earlier builds, also of other demos. `docker --context colima-agent-manager image prune` removes those that no container uses.
+
+## When something is wrong
+
+| Symptom | What to do |
+|---|---|
+| "The assistant is not available right now" | The agent is starting, or suspended in Agent Manager: open its Deploy page and select Resume, or run `./up.sh` |
+| Agents answer 503 after a restart of the VM | `infra/amp/setup.sh restore`. Agent Manager's secret store is empty after a restart; `up.sh` fills Nordvik's part again |
+| Dates in the example data look old | `./up.sh --reseed`. They count from the day of the seed |
+| A pod does not start | `infra/k8s/deploy.sh status`, then see "Disk" |

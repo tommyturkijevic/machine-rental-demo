@@ -38,9 +38,9 @@ service mcpv2:StreamableHttpService /mcp on mcpListener {
     # Search machine models. category: excavators, lifts, compactors, generators, scaffolding, small-tools, or empty for all. Swedish names: minigrävare, saxlift, bomlift, vibratorplatta, elverk. Returns the ids the other tools need.
     remote isolated function searchCatalog(string text = "", string category = "", @http:Header {name: "Authorization"} string? auth = (), @http:Header {name: "X-Trace-Id"} string? trace = ()) returns json|error {
         Person p = check tool(auth, trace, "searchCatalog", "catalog:read");
-        json[] found = check models(p, category, (), text, (), ());
+        json[] found = check search(p, text, category);
         if found.length() == 0 {
-            found = check models(p, category, (), re `\s`.split(text.trim())[0], (), ());
+            return refuse(404, "NO_MATCH", string `No model matches "${(text + " " + category).trim()}". This says nothing about availability. Search again with text = one Swedish word (minigrävare, saxlift, vibratorplatta, elverk), or category = one of excavators, lifts, compactors, generators, scaffolding, small-tools.`);
         }
         return each(found, "id", "name", "manufacturer", "categoryId", "dailyRate", "weeklyRate", "requiredCertificate", "specs");
     }
@@ -218,4 +218,31 @@ isolated function briefs(json[] all) returns json|error {
         out.push(check brief(check r.ensureType()));
     }
     return out;
+}
+
+final readonly & string[] CATEGORIES = ["excavators", "lifts", "compactors", "generators", "scaffolding", "small-tools"];
+// What people and language models say in English, and what the catalogue calls it. Longer names first.
+final readonly & [string, string][] WORDS = [["mini excavator", "minigrävare"], ["mini digger", "minigrävare"], ["excavator", "grävmaskin"], ["digger", "grävmaskin"], ["scissor", "saxlift"], ["boom", "bomlift"], ["plate compactor", "vibratorplatta"], ["roller", "vält"], ["generator", "elverk"], ["dumper", "dumper"], ["scaffold", "ställning"], ["dehumidifier", "avfuktare"], ["fan", "byggfläkt"], ["light", "ljusmast"]];
+
+// Forgiving on purpose: a machine name given as the category is a search word, and a phrase is tried word by word.
+isolated function search(Person p, string text, string category) returns json[]|error {
+    string kind = category.trim().toLowerAscii();
+    boolean known = CATEGORIES.indexOf(kind) is int;
+    string words = (text + (known ? "" : " " + category)).trim();
+    foreach [string, string] [english, swedish] in WORDS {
+        if words.toLowerAscii().includes(english) {
+            words = swedish;
+            break;
+        }
+    }
+    json[] found = check models(p, known ? kind : (), (), words, (), ());
+    foreach string w in re `\s+`.split(words) {
+        if found.length() > 0 {
+            break;
+        }
+        if w.length() > 3 {
+            found = check models(p, known ? kind : (), (), w, (), ());
+        }
+    }
+    return found;
 }

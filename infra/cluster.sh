@@ -3,12 +3,15 @@
 #   infra/cluster.sh          (called by up.sh)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"; source infra/lib.sh
-VM_CPU="${VM_CPU:-8}" VM_MEM="${VM_MEM:-16}" SRV="$CTX-server-0" LB="$CTX-serverlb"
+VM_CPU="${VM_CPU:-8}" VM_MEM="${VM_MEM:-18}" SRV="$CTX-server-0" LB="$CTX-serverlb"
 INSTALLER="$(envval CL_AGENT_MANAGER_INSTALL_URL)"; AMP_NS="$(envval CL_AGENT_MANAGER_NAMESPACE)"
 
+# 18 GB leave 6 GB for macOS and the browser on a 24 GB Mac. A VM grows when it starts; one that already has more keeps it.
+vm_memory() { awk '/^memory:/{print int($2)}' "$HOME/.colima/$PROFILE/colima.yaml" 2>/dev/null || true; }
+more_memory() { local m; m="$(vm_memory)"; [ "${m:-0}" -gt "$VM_MEM" ] && echo "$m" || echo "$VM_MEM"; }
 start_vm() {
   local log; log="$(mktemp)"
-  if vm_exists; then echo "Starting it"; colima start --profile "$PROFILE" >"$log" 2>&1 || { tail -15 "$log"; die "the VM did not start"; }
+  if vm_exists; then echo "Starting it"; colima start --profile "$PROFILE" --memory "$(more_memory)" >"$log" 2>&1 || { tail -15 "$log"; die "the VM did not start"; }
   else echo "Creating it with $VM_CPU CPU and $VM_MEM GB"; colima start --profile "$PROFILE" --vm-type=vz --vz-rosetta --network-address --cpu "$VM_CPU" --memory "$VM_MEM" --disk 80 >"$log" 2>&1 || { tail -15 "$log"; die "the VM could not be created"; }; fi
   rm -f "$log"
 }
@@ -30,7 +33,7 @@ FREED=0
 step "Virtual machine '$PROFILE'"
 free_port
 if vm_running && [ $FREED = 1 ]; then echo "Restarting it, to get port 8080 back"; colima stop --profile "$PROFILE" >/dev/null 2>&1 || true; fi
-if vm_running; then ok "running"; else start_vm; ok "started"; fi
+if vm_running; then ok "running"; [ "$(vm_memory)" -ge "$VM_MEM" ] || note "it has $(vm_memory) GB; for $VM_MEM GB: ./down.sh --vm, then ./up.sh"; else start_vm; ok "started"; fi
 docker info >/dev/null 2>&1 || die "Docker in VM '$PROFILE' does not answer"
 
 step "Choreo Labs Agent Manager 1.0.0 (k3d cluster $CLUSTER)"

@@ -1,5 +1,5 @@
 """Headless ThunderID sign-in and API calls, for checks and scripts. Synthetic users only; tokens are never printed."""
-import base64, functools, hashlib, json, pathlib, secrets, urllib.error, urllib.parse, urllib.request
+import base64, functools, hashlib, json, pathlib, secrets, time, urllib.error, urllib.parse, urllib.request
 
 TID, WEB, RESOURCE = "http://id.nordvik.localhost:8080", "http://portal.nordvik.localhost:8080", "http://api.nordvik.localhost/rental"
 API = "http://api.nordvik.localhost:8080/rental/v1"
@@ -30,10 +30,11 @@ def _flow(ex, action=None, inputs=None, challenge=None):
 
 @functools.lru_cache(None)
 def user_token(who):
-    for n in range(3):      # parallel sign-ins sometimes lose their code in ThunderID's SQLite
+    for n in range(6):      # parallel sign-ins sometimes lose their code in ThunderID's SQLite
         try: return _sign_in(who)
         except (RuntimeError, KeyError):
-            if n == 2: raise
+            if n == 5: raise
+            time.sleep(1 + n)
 
 def _sign_in(who):
     v = secrets.token_urlsafe(48); back = WEB + "/callback"
