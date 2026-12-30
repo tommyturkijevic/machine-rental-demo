@@ -8,7 +8,7 @@ deployment:
   securityContext:
     readOnlyRootFilesystem: false
   resources:
-    requests: { cpu: 100m, memory: 128Mi }
+    requests: { cpu: 25m, memory: 128Mi }
     limits: { cpu: "1", memory: 384Mi }
 hpa: { enabled: false }
 pdb: { minAvailable: 0 }
@@ -37,6 +37,9 @@ configuration:
     runtime_persistent: { type: sqlite }
 setup:
   enabled: true
+  resources:
+    requests: { cpu: 25m, memory: 50Mi }
+    limits: { cpu: "1", memory: 256Mi }
   admin:
     username: admin
     passwordRef: { name: thunderid-admin, key: password }

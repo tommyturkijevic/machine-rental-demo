@@ -31,6 +31,8 @@ ok "tools and .env"
 infra/cluster.sh
 free="$(docker exec "$CTX-server-0" df -Pk /var/lib/kubelet | awk 'NR==2{print int($4/1048576)}')"
 [ "$free" -ge 10 ] || note "only $free GB free in the VM: Kubernetes starts to evict pods below 8 GB. See docs/RUNBOOK.md"
+# Kubernetes reserves CPU for every pod. When nothing is left, Nordvik's pods wait for a place and the start ends in a timeout.
+cpu="$(python3 tools/cpu_room.py "$CTX")" || die "$cpu"
 # What .state remembers belongs to one installation of Agent Manager; for another one the agents are set up again.
 id="$(K get ns kube-system -o jsonpath='{.metadata.uid}')"
 [ "$(cat .state/cluster 2>/dev/null || true)" = "$id" ] || { rm -f .state/amp.json .state/agent-keys.json; echo "$id" > .state/cluster; }

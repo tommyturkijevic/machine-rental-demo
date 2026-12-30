@@ -16,12 +16,13 @@ base() {
 }
 # Builds in the VM, and imports into k3d only when the image changed. Prints the image id.
 image() { # image <name> <context>
-  local id have
+  local id
   build() { docker build -q --label nordvik.demo=1 -t "nordvik/$1:dev" "$2" >"$TMP/$1.log" 2>&1; }
   build "$@" || { sleep 5; build "$@"; } || { echo "✗ image nordvik/$1:dev was not built:" >&2; tail -40 "$TMP/$1.log" >&2; return 1; }     # twice: a download can fail
   id="$(docker image inspect -f '{{.Id}}' "nordvik/$1:dev")"
-  have="$(docker exec "$CTX-server-0" crictl inspecti -o go-template --template '{{.status.id}}' "docker.io/nordvik/$1:dev" 2>/dev/null || true)"
-  [ "$id" = "$have" ] || k3d image import "nordvik/$1:dev" -c "$CLUSTER" >/dev/null 2>&1 || { echo "✗ import of nordvik/$1:dev failed" >&2; return 1; }
+  # Streams the image straight into the node: `k3d image import` uses one helper container, and two imports at once break each other.
+  in_node() { docker exec "$CTX-server-0" ctr -n k8s.io images ls "name==docker.io/nordvik/$1:dev" 2>/dev/null | awk 'NR==2{print $3}'; }
+  [ "$id" = "$(in_node "$1")" ] || { docker save "nordvik/$1:dev" | docker exec -i "$CTX-server-0" ctr -n k8s.io images import - >"$TMP/$1.import" 2>&1 && [ "$id" = "$(in_node "$1")" ]; } || { echo "✗ import of nordvik/$1:dev failed: $(tail -2 "$TMP/$1.import")" >&2; return 1; }
   docker image prune -f --filter label=nordvik.demo=1 --filter until=1h >/dev/null 2>&1 || true      # this demo's own superseded images, nobody else's
   echo "$id"
 }
@@ -35,10 +36,11 @@ identity() {
   python3 -I infra/thunderid/resources.py "$ENV_FILE" > "$TMP/50-nordvik.yaml"
   # The bootstrap runs on install only. When it changed, ThunderID is reinstalled: it holds nothing but what this file describes.
   local new have; new="$(sum < "$TMP/50-nordvik.yaml")"; have="$(K -n rental-identity get cm thunderid-nordvik-bootstrap -o jsonpath='{.metadata.annotations.nordvik/sum}' 2>/dev/null || true)"
-  if [ "$new" != "$have" ] && helm --kube-context "$CTX" -n rental-identity status thunderid >/dev/null 2>&1; then
+  if [ "$new" != "$have" ] && K -n rental-identity get pvc thunderid-database-pvc >/dev/null 2>&1; then
     note "identity configuration changed: reinstalling Nordvik's ThunderID"
-    helm --kube-context "$CTX" -n rental-identity uninstall thunderid --wait >/dev/null
-    K -n rental-identity delete pvc thunderid-certs-pvc thunderid-database-pvc thunderid-secrets-pvc --ignore-not-found >/dev/null
+    helm --kube-context "$CTX" -n rental-identity uninstall thunderid --ignore-not-found --wait >/dev/null
+    K -n rental-identity delete job thunderid-setup --ignore-not-found >/dev/null      # after an interrupted start it still holds the volumes
+    K -n rental-identity delete pvc thunderid-certs-pvc thunderid-database-pvc thunderid-secrets-pvc --ignore-not-found --timeout=90s >/dev/null
   fi
   config rental-identity thunderid-nordvik-bootstrap --from-file=50-nordvik.yaml="$TMP/50-nordvik.yaml"
   helm --kube-context "$CTX" upgrade --install thunderid oci://ghcr.io/thunder-id/helm-charts/thunderid --version 1.1.2 -n rental-identity -f infra/thunderid/values.yaml --wait --timeout 6m >"$TMP/helm.log" 2>&1 || { tail -5 "$TMP/helm.log"; return 1; }

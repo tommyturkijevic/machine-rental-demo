@@ -85,5 +85,6 @@ fi
 docker exec "$SRV" grep -q 'host\.k3d\.internal' /etc/hosts || docker exec "$SRV" sh -c "echo '$host_ip host.k3d.internal' >> /etc/hosts"
 api_up() { [ "$(curl -s -o /dev/null -m 5 -w '%{http_code}' http://api.amp.localhost:8080/)" != 000 ] && K -n amp-thunder get configmap amp-thunder-bootstrap && K -n "$AMP_NS" rollout status deploy/amp-api --timeout=5s; }
 wait_for "Agent Manager API" 600 api_up
-pods_up() { local l; l="$(K get pods -A --no-headers)" || return 1; [ -z "$(awk '$1 ~ /^('"$AMP_NS"'|amp-thunder|openbao|openchoreo-|default-default|external-secrets)/ && $4!="Running" && $4!="Completed" && $4!="Unknown"' <<<"$l")" ]; }
+# Nordvik does not use Prometheus, and its operator can crash without harm to anything else.
+pods_up() { local l; l="$(K get pods -A --no-headers)" || return 1; [ -z "$(awk '$2 !~ /^prometheus-/ && $1 ~ /^('"$AMP_NS"'|amp-thunder|openbao|openchoreo-|default-default|external-secrets)/ && $4!="Running" && $4!="Completed" && $4!="Unknown"' <<<"$l")" ]; }
 wait_for "Agent Manager pods" 450 pods_up || echo "  some pods are still starting; going on"

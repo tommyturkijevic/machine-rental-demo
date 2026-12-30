@@ -10,7 +10,6 @@ MODE=stop
 for a in "$@"; do case "$a" in --vm) MODE=vm ;; --purge) MODE=purge ;; *) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;; esac; done
 command -v colima >/dev/null || { ok "Colima is not installed: nothing to stop"; exit 0; }
 vm_exists || { ok "VM '$PROFILE' does not exist: nothing to do"; exit 0; }
-agents() { K get ns --no-headers -o custom-columns=n:.metadata.name | grep '^dp-default-nordvik-' || true; }      # where Agent Manager runs them
 
 case $MODE in
   stop|vm)

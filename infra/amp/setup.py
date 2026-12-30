@@ -126,6 +126,8 @@ def agent(name):
             "modelConfig": [{"providerName": PROVIDER, "environmentVariables": [{"key": "url", "name": "BAL_CONFIG_VAR_LLMURL"}, {"key": "apikey", "name": "BAL_CONFIG_VAR_LLMAPIKEY"}]}]})
         s = {}; done = finish(name, set())
     elif s.get("commit") == commit: done = s["build"]
+    else:      # .state was lost, or belongs to another copy of the repository: a finished build of this very commit is as good as a new one
+        done = next((b["buildName"] for b in builds(name) if re.search("complet|succe", str(b.get("status")), re.I) and len(b["buildParameters"].get("commitId") or "") >= 7 and commit.startswith(b["buildParameters"]["commitId"])), None)
     for _ in range(2):          # a build can fail on a download: try again
         if done: break
         room()
