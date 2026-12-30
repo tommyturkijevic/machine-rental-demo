@@ -1,0 +1,21 @@
+# rental-core's MCP tools for the agents. A token is needed for every call; rental-core checks person, agent, scope and depot per tool.
+apiVersion: {{CL_GATEWAY_API_GROUP}}
+kind: Mcp
+metadata: { name: rental-mcp }
+spec:
+  displayName: Nordvik rental tools
+  version: v1.0
+  context: /rental-mcp
+  specVersion: "2025-06-18"
+  upstream: { url: http://rental-core.rental-core.svc.cluster.local:9097/mcp }
+  policies:
+    - name: jwt-auth
+      version: v1
+      params:
+        issuers: [thunderid]
+        audiences: [http://api.nordvik.localhost/rental]
+        forwardedTokenHeader: Authorization
+        claimMappings: { client_id: X-Agent-Id, sub: X-Subject, ouId: X-Org-Id }
+    - name: mcp-ratelimit
+      version: v1
+      params: { tools: [{ name: "*", limits: [{ limit: 300, duration: 1m }] }] }

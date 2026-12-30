@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shared Views — Nordvik Maskinuthyrning</title>
+  <style>/* Nordvik Maskinuthyrning — Hi-Fi Wireframe Design System (WCAG 2.2 AA verified) */
+:root {
+  --navy: #0F2A43;
+  --navy-deep: #091B2C;
+  --navy-soft: #1B3E5E;
+  --teal: #0E7C86;
+  --teal-hover: #0B646C;
+  --teal-tint: #E6F4F5;
+  --amber: #F2A900;
+  --amber-tint: #FEF3D6;
+  --amber-text: #8A4D00;
+  --mist: #F3F6F8;
+  --surface: #FFFFFF;
+  --border: #D5DFE7;
+  --border-strong: #6B7A88;
+  --graphite: #3B4652;
+  --muted: #52606D;
+  --green: #1E603A;
+  --green-tint: #E8F5EE;
+  --red: #A92B1E;
+  --red-tint: #FDECEA;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 3px rgba(15, 42, 67, 0.08), 0 1px 2px rgba(15, 42, 67, 0.05);
+  --shadow-md: 0 6px 18px rgba(15, 42, 67, 0.09);
+  --font: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--navy);
+  background: var(--mist);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* Focus & Accessibility */
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--navy);
+}
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: var(--amber);
+  color: var(--navy);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 700;
+  z-index: 1000;
+  text-decoration: none;
+}
+.skip-link:focus { left: 12px; }
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0);
+  white-space: nowrap; border: 0;
+}
+
+/* Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--navy);
+  color: #FFFFFF;
+  min-height: 62px;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(9, 27, 44, 0.25);
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.org-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #FFFFFF;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.role-badge {
+  background: var(--amber);
+  color: var(--navy);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.user-chip {
+  font-size: 0.8125rem;
+  color: #DCE9F2;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+.lang-switch {
+  display: inline-flex;
+  background: rgba(255,255,255,0.12);
+  border-radius: 8px;
+  padding: 2px;
+  border: 1px solid rgba(255,255,255,0.22);
+}
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: #DCE9F2;
+  padding: 4px 9px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.lang-btn[aria-pressed="true"] {
+  background: #FFFFFF;
+  color: var(--navy);
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.24);
+  color: #FFFFFF;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.icon-btn:hover { background: rgba(255,255,255,0.2); }
+.icon-btn.active { background: var(--teal); border-color: var(--teal); }
+.bell-count {
+  background: var(--amber);
+  color: var(--navy);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+.menu-toggle {
+  display: none;
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.24);
+  color: #FFFFFF;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Shell Layout */
+.app-shell {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) 330px;
+  min-height: calc(100vh - 62px);
+}
+.app-shell.agent-collapsed {
+  grid-template-columns: 236px minmax(0, 1fr);
+}
+.app-shell.no-sidebar {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Left Nav */
+.sidenav {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.nav-group-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 0 10px;
+  margin-bottom: 6px;
+}
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  color: var(--graphite);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background 0.12s;
+}
+.nav-link:hover { background: var(--mist); color: var(--navy); }
+.nav-link.active, .nav-link[aria-current="page"] {
+  background: var(--teal-tint);
+  color: var(--navy);
+  box-shadow: inset 3px 0 0 var(--teal);
+}
+.nav-badge {
+  background: var(--amber);
+  color: var(--navy);
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.nav-divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 6px 0;
+}
+
+/* Main Content */
+.main-content {
+  padding: 22px 26px 40px;
+  min-width: 0;
+}
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* Example Data & Preview States Bar */
+.meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  color: var(--graphite);
+}
+.example-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.example-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+  display: inline-block;
+}
+.state-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.state-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--mist);
+  color: var(--navy);
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.state-btn[aria-pressed="true"] {
+  background: var(--navy);
+  color: #FFFFFF;
+  border-color: var(--navy);
+}
+.state-banner {
+  display: none;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 18px;
+  font-size: 0.875rem;
+}
+.state-banner.visible { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.state-banner.empty { background: var(--surface); border: 1px dashed var(--border-strong); color: var(--graphite); }
+.state-banner.error { background: var(--red-tint); border: 1px solid #E2A39C; color: var(--red); }
+.state-banner.pending { background: var(--amber-tint); border: 1px solid var(--amber); color: var(--amber-text); }
+
+/* Page Header */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.page-head h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  color: var(--navy);
+}
+.page-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--graphite);
+}
+.head-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Cards & Grids */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.card + .card { margin-top: 16px; }
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.card-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.split-2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+
+/* KPI Tiles */
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+.kpi-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.kpi-val { font-size: 1.55rem; font-weight: 800; color: var(--navy); margin: 4px 0 2px; }
+.kpi-note { font-size: 0.78rem; color: var(--graphite); }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  text-decoration: none;
+  line-height: 1.2;
+  transition: background 0.12s, border-color 0.12s;
+}
+.btn-primary { background: var(--teal); color: #FFFFFF; }
+.btn-primary:hover { background: var(--teal-hover); }
+.btn-navy { background: var(--navy); color: #FFFFFF; }
+.btn-navy:hover { background: var(--navy-soft); }
+.btn-secondary { background: var(--surface); color: var(--navy); border-color: var(--border-strong); }
+.btn-secondary:hover { background: var(--mist); }
+.btn-amber { background: var(--amber); color: var(--navy); font-weight: 700; }
+.btn-amber:hover { background: #DFA000; }
+.btn-danger { background: var(--red-tint); color: var(--red); border-color: #E2A39C; }
+.btn-danger:hover { background: #F9D9D5; }
+.btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+.btn-lg { padding: 12px 18px; font-size: 0.95rem; }
+
+/* Status Chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.chip-green { background: var(--green-tint); color: var(--green); }
+.chip-amber { background: var(--amber-tint); color: var(--amber-text); }
+.chip-red { background: var(--red-tint); color: var(--red); }
+.chip-teal { background: var(--teal-tint); color: #095960; }
+.chip-navy { background: #E3EBF2; color: var(--navy); }
+.chip-solid-amber { background: var(--amber); color: var(--navy); }
+
+/* Catalog Machine Cards */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.cat-pill {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--navy);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cat-pill.active, .cat-pill[aria-pressed="true"] {
+  background: var(--navy);
+  color: #FFFFFF;
+  border-color: var(--navy);
+}
+.machine-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+.machine-card-media {
+  padding: 12px 12px 0;
+}
+.machine-svg, .condition-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+.machine-card-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.machine-price {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.machine-meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Forms */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.field.full { grid-column: 1 / -1; }
+label, .field-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="number"], select, textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font-family: var(--font);
+  font-size: 0.875rem;
+  color: var(--navy);
+  background: #FFFFFF;
+}
+.help-text { font-size: 0.78rem; color: var(--muted); }
+
+/* Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+th, td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th {
+  background: var(--mist);
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+tr:last-child td { border-bottom: 0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mono { font-family: var(--mono); font-size: 0.8rem; }
+
+/* Timeline */
+.timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+.timeline li {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--mist);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.timeline li.done { background: var(--green-tint); color: var(--green); border-color: #B4DFC5; }
+.timeline li.current { background: var(--amber); color: var(--navy); border-color: #D89600; }
+
+/* Progress / Credit Bar */
+.credit-bar {
+  height: 12px;
+  background: #E1E9F0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+.credit-fill {
+  height: 100%;
+  background: var(--teal);
+  border-radius: 999px;
+}
+.credit-fill.warn { background: var(--amber); }
+.credit-fill.over { background: var(--red); }
+
+/* Depot Calendar Matrix */
+.cal-cell {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 6px 4px;
+  border-radius: 6px;
+}
+.cal-avail { background: var(--green-tint); color: var(--green); }
+.cal-rent { background: var(--teal-tint); color: #095960; }
+.cal-res { background: var(--amber-tint); color: var(--amber-text); }
+.cal-svc { background: #E7EBF0; color: var(--graphite); }
+.cal-ground { background: var(--red-tint); color: var(--red); }
+
+/* Approval Card (Shared Pattern) */
+.approval-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 5px solid var(--amber);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.approval-card + .approval-card { margin-top: 14px; }
+.approval-card.approved { border-left-color: var(--green); }
+.approval-card.rejected { border-left-color: var(--red); opacity: 0.85; }
+.approval-title {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.approval-dl {
+  margin: 0 0 10px;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 5px 10px;
+  font-size: 0.83rem;
+}
+.approval-dl dt { font-weight: 700; color: var(--muted); }
+.approval-dl dd { margin: 0; color: var(--navy); }
+.approval-meta {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-bottom: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.approval-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Right Agent Panel (~330px) */
+.agent-panel {
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 62px);
+  position: sticky;
+  top: 62px;
+}
+.app-shell.agent-collapsed .agent-panel { display: none; }
+.agent-head {
+  padding: 14px 16px;
+  background: var(--navy);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.agent-head h2 { margin: 0; font-size: 0.92rem; font-weight: 700; }
+.agent-sub { font-size: 0.73rem; color: #C5D8E6; }
+.agent-body {
+  padding: 14px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chat-msg {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+.chat-user {
+  background: var(--navy);
+  color: #FFFFFF;
+  align-self: flex-end;
+  max-width: 92%;
+}
+.chat-agent {
+  background: var(--mist);
+  color: var(--navy);
+  border: 1px solid var(--border);
+}
+.tool-trace {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  background: #EAF1F6;
+  color: var(--navy);
+  padding: 6px 8px;
+  border-radius: 6px;
+  margin-top: 6px;
+}
+.agent-foot {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 6px;
+}
+.agent-foot input { flex: 1; font-size: 0.82rem; padding: 7px 10px; }
+
+/* Driver Mobile-friendly Stop Cards */
+.stop-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.stop-card.active-stop { border-left: 5px solid var(--teal); }
+.sig-pad {
+  border: 2px dashed var(--border-strong);
+  border-radius: 8px;
+  background: var(--mist);
+  padding: 18px;
+  text-align: center;
+  color: var(--graphite);
+  font-size: 0.82rem;
+}
+
+/* Sign-in Page */
+.signin-wrap {
+  max-width: 460px;
+  margin: 28px auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: var(--shadow-md);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--navy);
+  color: #FFFFFF;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  z-index: 500;
+  display: none;
+  max-width: 340px;
+}
+.toast.show { display: block; }
+
+/* Responsive */
+@media (max-width: 1160px) {
+  .app-shell { grid-template-columns: 210px minmax(0, 1fr); }
+  .agent-panel {
+    position: fixed;
+    right: 0; top: 62px; bottom: 0;
+    width: min(340px, 92vw);
+    z-index: 200;
+    box-shadow: -4px 0 20px rgba(15, 42, 67, 0.2);
+  }
+}
+@media (max-width: 820px) {
+  .menu-toggle { display: inline-flex; }
+  .app-shell, .app-shell.agent-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .sidenav {
+    display: none;
+    position: fixed;
+    left: 0; top: 62px; bottom: 0;
+    width: min(260px, 85vw);
+    z-index: 200;
+    box-shadow: 4px 0 20px rgba(15, 42, 67, 0.2);
+    overflow-y: auto;
+  }
+  .sidenav.open { display: flex; }
+  .grid-2, .grid-3, .grid-4, .split-2, .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .main-content { padding: 14px 12px 32px; }
+  .topbar { padding: 8px 10px; gap: 6px; }
+  .org-pill, .user-chip { display: none; }
+  .approval-dl { grid-template-columns: minmax(0, 1fr); }
+}
+
+.mail-item { white-space: normal; word-break: break-word; flex-wrap: wrap; gap: 6px; width: 100%; }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="shell.skip">Skip to main content</a>
+  <header class="topbar">
+    <div class="topbar-left">
+      
+      <button type="button" class="menu-toggle" id="menu-toggle-btn" aria-expanded="false" aria-controls="sidenav" data-i18n="shell.menu">Menu</button>
+      <a class="topbar-brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="176" height="34" viewBox="0 0 208 40" fill="none" role="img" aria-label="Nordvik Maskinuthyrning">
+  <rect x="1" y="1" width="38" height="38" rx="9" fill="#163A5C"/>
+  <path d="M10 29V13.5L21.5 26.5V11" stroke="#39C6D2" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21.5 11L29 15.5L27.5 22.5" stroke="#39C6D2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="29.5" cy="27.5" r="3.4" fill="#F2A900"/>
+  <text x="50" y="21" fill="#FFFFFF" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" letter-spacing="0.04em">NORDVIK</text>
+  <text x="50" y="34" fill="#B7D0E1" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="500" letter-spacing="0.02em">Maskinuthyrning</text>
+</svg></a>
+      <span class="org-pill">
+        <span>Nordvik Maskinuthyrning</span>
+        <span class="role-badge" data-i18n="role.shared">Shared views</span>
+      </span>
+    </div>
+    <div class="topbar-right">
+      <span class="user-chip">Demo Launcher</span>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="sv" aria-pressed="false">SV</button>
+      </div>
+      
+      
+      <button type="button" class="icon-btn " id="toggle-agent-btn" aria-expanded="false">
+        <span data-i18n="shell.assistant">Assistant</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell agent-collapsed">
+    
+    <nav class="sidenav" id="sidenav" aria-label="Primary navigation">
+      <div>
+        <div class="nav-group-label" data-i18n="shell.navPersona">Role navigation</div>
+        <ul class="nav-list"><li><a class="nav-link" href="#signin" data-screen="signin"><span data-i18n="nav.s21">21. ThunderID sign-in</span></a></li><li><a class="nav-link" href="#mailpit" data-screen="mailpit"><span data-i18n="nav.s22">22. Approvals email (Mailpit)</span><span class="nav-badge">3</span></a></li></ul>
+      </div>
+      <hr class="nav-divider">
+      <div>
+        <div class="nav-group-label" data-i18n="shell.navSwitch">Switch persona</div>
+        <ul class="nav-list">
+      <li><a class="nav-link" href="index.html"><span data-i18n="shell.allScreens">All screens</span></a></li>
+      <li><a class="nav-link" href="customer.html#catalog"><span data-i18n="role.customerOrderer">Site worker</span></a></li>
+      <li><a class="nav-link" href="counter.html#dashboard"><span data-i18n="role.counter">Counter &amp; Sales</span></a></li>
+      <li><a class="nav-link" href="depot.html#dispatch"><span data-i18n="role.depot">Depot &amp; Driver</span></a></li>
+      <li><a class="nav-link" href="service.html#inspection"><span data-i18n="role.service">Service Technician</span></a></li>
+      <li><a class="nav-link" href="manager.html#approvals"><span data-i18n="role.manager">Branch Manager</span></a></li>
+      <li><a class="nav-link" href="shared.html#signin"><span data-i18n="shell.signIn">ThunderID sign-in</span></a></li>
+      <li><a class="nav-link" href="shared.html#mailpit"><span data-i18n="shell.mailpit">Mailpit emails</span></a></li>
+    </ul>
+      </div>
+    </nav>
+    <main class="main-content" id="main-content" tabindex="-1">
+      <div class="meta-bar" role="region" aria-label="Wireframe preview controls">
+  <span class="example-tag"><span class="example-dot" aria-hidden="true"></span><span data-i18n="shell.exampleData">Example data (synthetic Swedish demo dataset)</span></span>
+  <div class="state-switcher">
+    <span data-i18n="shell.previewStates">Preview state:</span>
+    <button type="button" class="state-btn" data-state="default" aria-pressed="true" data-i18n="shell.stateDefault">Default</button>
+    <button type="button" class="state-btn" data-state="empty" aria-pressed="false" data-i18n="shell.stateEmpty">Empty</button>
+    <button type="button" class="state-btn" data-state="error" aria-pressed="false" data-i18n="shell.stateError">Error</button>
+    <button type="button" class="state-btn" data-state="pending" aria-pressed="false" data-i18n="shell.statePending">Approval pending</button>
+  </div>
+</div>
+<div class="state-banner empty" data-state-banner="empty" role="status">
+  <div><strong data-i18n="shell.bannerEmptyTitle">Empty state preview</strong><br><span data-i18n="shell.bannerEmptyBody">No items match the current filter. Clear filters or create a new record to continue.</span></div>
+</div>
+<div class="state-banner error" data-state-banner="error" role="alert">
+  <div><strong data-i18n="shell.bannerErrorTitle">Service error preview</strong><br><span data-i18n="shell.bannerErrorBody">Could not reach rental-core through the Choreo Labs API Platform Gateway (HTTP 503). Retry in a moment.</span></div>
+</div>
+<div class="state-banner pending" data-state-banner="pending" role="status">
+  <div><strong data-i18n="shell.bannerPendingTitle">Approval pending preview</strong><br><span data-i18n="shell.bannerPendingBody">An agent proposed a consequential action. A human approver must review it in the Approvals queue or via the Mailpit email link.</span></div>
+</div>
+      <section class="screen" id="signin" aria-labelledby="h-signin">
+  <div class="page-head">
+    <div>
+      <h1 id="h-signin" data-i18n="s21.title">Sign in with ThunderID</h1>
+      <p class="page-sub"><span data-i18n="d.21fda043">Themed ThunderID hosted sign-in showing Nordvik Maskinuthyrning branding and multi-org context.</span></p>
+    </div>
+  </div>
+  <div class="cat-pills" role="group" aria-label="Organization branding preview">
+    <button type="button" class="cat-pill active" data-org-choice aria-pressed="true" data-org-name="Nordvik Maskinuthyrning" data-org-email="erik@byggpartner.example">Nordvik (Parent)</button>
+    <button type="button" class="cat-pill" data-org-choice aria-pressed="false" data-org-name="Byggpartner Väst AB" data-org-email="anna@byggpartner.example">Byggpartner Väst AB</button>
+    <button type="button" class="cat-pill" data-org-choice aria-pressed="false" data-org-name="Depot Göteborg" data-org-email="johan@nordvik.example">Depot Göteborg</button>
+  </div>
+  <div class="signin-wrap">
+    <div style="text-align:center;margin-bottom:16px;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="208" height="40" viewBox="0 0 208 40" fill="none" role="img" aria-label="Nordvik Maskinuthyrning">
+  <rect x="1" y="1" width="38" height="38" rx="9" fill="#0F2A43"/>
+  <path d="M10 29V13.5L21.5 26.5V11" stroke="#28B5C2" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21.5 11L29 15.5L27.5 22.5" stroke="#28B5C2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="29.5" cy="27.5" r="3.4" fill="#F2A900"/>
+  <text x="50" y="21" fill="#0F2A43" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" letter-spacing="0.04em">NORDVIK</text>
+  <text x="50" y="34" fill="#3B4652" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="500" letter-spacing="0.02em">Maskinuthyrning</text>
+</svg>
+      <p style="margin:8px 0 0;font-size:0.85rem;color:var(--graphite);font-style:italic;" data-i18n="s21.tagline">The right machine, on time, on site.</p>
+    </div>
+    <h2 id="signin-org-heading" style="margin:0 0 14px;font-size:1.15rem;text-align:center;color:var(--navy);"><span data-i18n="s21.signInTo">Sign in to</span> <span id="signin-org-name">Nordvik Maskinuthyrning</span></h2>
+    <form onsubmit="return false;" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="field">
+        <label for="signin-email" data-i18n="s21.emailLabel">Work email</label>
+        <input id="signin-email" type="email" value="erik@byggpartner.example">
+      </div>
+      <div class="field">
+        <label for="signin-pass" data-i18n="s21.passLabel">Password</label>
+        <input id="signin-pass" type="password" value="••••••••••••">
+      </div>
+      <a class="btn btn-primary btn-lg" href="customer.html#catalog" data-i18n="s21.signInBtn">Sign in</a>
+    </form>
+    <hr class="nav-divider" style="margin:18px 0 14px;">
+    <div class="help-text" style="margin-bottom:8px;font-weight:700;" data-i18n="s21.demoQuick">Demo quick-switch accounts</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <a class="btn btn-secondary btn-sm" href="customer.html#catalog">Erik Sandberg (Customer)</a>
+      <a class="btn btn-secondary btn-sm" href="customer.html#company-admin">Anna Lindberg (Admin)</a>
+      <a class="btn btn-secondary btn-sm" href="counter.html#dashboard">Johan Berg (Counter)</a>
+      <a class="btn btn-secondary btn-sm" href="depot.html#driver-today">Karim Haddad (Driver)</a>
+      <a class="btn btn-secondary btn-sm" href="service.html#inspection">Sara Nilsson (Service)</a>
+      <a class="btn btn-secondary btn-sm" href="manager.html#approvals">Peter Åkesson (Manager)</a>
+    </div>
+    <p class="help-text" style="text-align:center;margin:16px 0 0;" data-i18n="s21.footer">Secured by Choreo Labs ThunderID · Local demo realm</p>
+  </div>
+</section>
+<section class="screen" id="mailpit" aria-labelledby="h-mail">
+  <div class="page-head">
+    <div>
+      <h1 id="h-mail" data-i18n="s22.title">Mailpit — Local approval emails</h1>
+      <p class="page-sub" data-i18n="s22.sub">All portal notifications and approval alerts land in local Mailpit (no external mail sent).</p>
+    </div>
+  </div>
+  <div class="split-2">
+    <div class="card">
+      <h2 class="card-title" data-i18n="s22.inboxTitle">Inbox (3 messages)</h2>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+        <button type="button" class="btn btn-secondary mail-item" style="justify-content:space-between;text-align:left;" data-mail-id="m1" aria-pressed="true">
+          <span><strong><span data-i18n="d.98a00579">[Approval needed] Damage charge B-2027-000118</span></strong><br><span class="help-text">peter@nordvik.example · 14:08</span></span>
+          <span class="chip chip-solid-amber" data-i18n="status.pending">Pending</span>
+        </button>
+        <button type="button" class="btn btn-secondary mail-item" style="justify-content:space-between;text-align:left;" data-mail-id="m2" aria-pressed="false">
+          <span><strong><span data-i18n="d.84c526f9">Quote Q-2027-0042 from Nordvik Maskinuthyrning</span></strong><br><span class="help-text">anna@byggpartner.example · 13:55</span></span>
+          <span class="chip chip-teal" data-i18n="status.sent">Sent</span>
+        </button>
+        <button type="button" class="btn btn-secondary mail-item" style="justify-content:space-between;text-align:left;" data-mail-id="m3" aria-pressed="false">
+          <span><strong><span data-i18n="d.f475f51f">[Approval needed] Credit override — Sjöbris Bygg AB</span></strong><br><span class="help-text">peter@nordvik.example · 13:30</span></span>
+          <span class="chip chip-red" data-i18n="status.creditExceeded">Credit exceeded</span>
+        </button>
+      </div>
+    </div>
+    <div class="card">
+      <div data-mail-body="m1">
+        <div style="margin-bottom:12px;"><svg xmlns="http://www.w3.org/2000/svg" width="156" height="30" viewBox="0 0 208 40" fill="none" role="img" aria-label="Nordvik Maskinuthyrning">
+  <rect x="1" y="1" width="38" height="38" rx="9" fill="#0F2A43"/>
+  <path d="M10 29V13.5L21.5 26.5V11" stroke="#28B5C2" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21.5 11L29 15.5L27.5 22.5" stroke="#28B5C2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="29.5" cy="27.5" r="3.4" fill="#F2A900"/>
+  <text x="50" y="21" fill="#0F2A43" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" letter-spacing="0.04em">NORDVIK</text>
+  <text x="50" y="34" fill="#3B4652" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="500" letter-spacing="0.02em">Maskinuthyrning</text>
+</svg></div>
+        <div style="font-size:0.84rem;color:var(--graphite);margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:10px;">
+          <div><strong data-i18n="s22.from">From</strong>: noreply@nordvik.example</div>
+          <div><strong data-i18n="s22.to">To</strong>: peter@nordvik.example</div>
+          <div><strong data-i18n="s22.subject">Subject</strong>: <span data-i18n="d.1b376c85">[Approval needed] Damage & fuel charge on B-2027-000118 (NV-EX-0012)</span></div>
+        </div>
+        <p style="font-size:0.88rem;"><span data-i18n="d.57407052">agent-damage-triage proposed a 2 850 kr bucket edge repair charge and 880 kr fuel refill for Byggpartner Väst AB (Booking B-2027-000118). Review the check-out vs check-in photos and approve, edit or reject in the portal.</span></p>
+        <a class="btn btn-primary" href="manager.html#approvals" data-i18n="act.openApproval">Open approval in portal</a>
+      </div>
+      <div data-mail-body="m2" style="display:none;">
+        <div style="margin-bottom:12px;"><svg xmlns="http://www.w3.org/2000/svg" width="156" height="30" viewBox="0 0 208 40" fill="none" role="img" aria-label="Nordvik Maskinuthyrning">
+  <rect x="1" y="1" width="38" height="38" rx="9" fill="#0F2A43"/>
+  <path d="M10 29V13.5L21.5 26.5V11" stroke="#28B5C2" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21.5 11L29 15.5L27.5 22.5" stroke="#28B5C2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="29.5" cy="27.5" r="3.4" fill="#F2A900"/>
+  <text x="50" y="21" fill="#0F2A43" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" letter-spacing="0.04em">NORDVIK</text>
+  <text x="50" y="34" fill="#3B4652" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="500" letter-spacing="0.02em">Maskinuthyrning</text>
+</svg></div>
+        <div style="font-size:0.84rem;color:var(--graphite);margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:10px;">
+          <div><strong data-i18n="s22.from">From</strong>: johan@nordvik.example</div>
+          <div><strong data-i18n="s22.to">To</strong>: anna@byggpartner.example</div>
+          <div><strong data-i18n="s22.subject">Subject</strong>: <span data-i18n="d.6c9ed551">Quote Q-2027-0042 — Skola Mölndal etapp 2</span></div>
+        </div>
+        <p style="font-size:0.88rem;"><span data-i18n="d.f78f9b8d">Your quote for Minigrävare 1,8 t and Saxlift 8 m (11 547 kr excl. VAT) is ready to review in the customer portal.</span></p>
+        <a class="btn btn-primary" href="customer.html#quotes" data-i18n="act.view">View</a>
+      </div>
+      <div data-mail-body="m3" style="display:none;">
+        <div style="margin-bottom:12px;"><svg xmlns="http://www.w3.org/2000/svg" width="156" height="30" viewBox="0 0 208 40" fill="none" role="img" aria-label="Nordvik Maskinuthyrning">
+  <rect x="1" y="1" width="38" height="38" rx="9" fill="#0F2A43"/>
+  <path d="M10 29V13.5L21.5 26.5V11" stroke="#28B5C2" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21.5 11L29 15.5L27.5 22.5" stroke="#28B5C2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="29.5" cy="27.5" r="3.4" fill="#F2A900"/>
+  <text x="50" y="21" fill="#0F2A43" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" letter-spacing="0.04em">NORDVIK</text>
+  <text x="50" y="34" fill="#3B4652" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="500" letter-spacing="0.02em">Maskinuthyrning</text>
+</svg></div>
+        <div style="font-size:0.84rem;color:var(--graphite);margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:10px;">
+          <div><strong data-i18n="s22.from">From</strong>: noreply@nordvik.example</div>
+          <div><strong data-i18n="s22.to">To</strong>: peter@nordvik.example</div>
+          <div><strong data-i18n="s22.subject">Subject</strong>: <span data-i18n="d.f475f51f">[Approval needed] Credit override — Sjöbris Bygg AB</span></div>
+        </div>
+        <p style="font-size:0.88rem;"><span data-i18n="d.7fd5987f">Booking B-2027-000125 pushes Sjöbris Bygg AB to 212 500 kr against their 200 000 kr limit. Booking is held in RESERVED until your decision.</span></p>
+        <a class="btn btn-primary" href="manager.html#approvals" data-i18n="act.openApproval">Open approval in portal</a>
+      </div>
+    </div>
+  </div>
+</section>
+      <footer style="margin-top:28px;padding-top:14px;border-top:1px solid var(--border);font-size:0.78rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <span>Nordvik Maskinuthyrning AB · Rätt maskin, rätt tid, rätt plats.</span>
+        <span data-i18n="shell.poweredBy">Demo built on Choreo Labs · ThunderID · API Platform Gateway · Agent Manager</span>
+      </footer>
+    </main>
+    
+    <aside class="agent-panel" aria-label="AI Assistant panel">
+      <div class="agent-head">
+        <div>
+          <h2 data-i18n="d.3129f541">Demo Guide</h2>
+          <div class="agent-sub mono">nordvik-demo-shell</div>
+        </div>
+        <button type="button" class="icon-btn" id="close-agent-btn" data-i18n="shell.close">Close</button>
+      </div>
+      <div class="agent-body">
+        <div class="help-text" data-i18n="shell.agentCannot">Agents propose only — consequential actions require human approval.</div>
+        <div class="chat-msg chat-agent"><span data-i18n="d.9ccf64de">Use the org switcher on Screen 21 to preview ThunderID branding, or inspect local approval emails in Mailpit on Screen 22.</span></div>
+      </div>
+      <form class="agent-foot" id="agent-chat-form">
+        <label class="sr-only" for="agent-chat-input" data-i18n="shell.chatPlaceholder">Ask the assistant</label>
+        <input id="agent-chat-input" type="text" data-i18n-placeholder="shell.chatPlaceholder" placeholder="Ask the assistant (demo prompt)...">
+        <button type="submit" class="btn btn-primary btn-sm" data-i18n="shell.send">Send</button>
+      </form>
+    </aside>
+  </div>
+
+  <div class="toast" id="nordvik-toast" role="status" aria-live="polite"></div>
+  <script>window.NORDVIK_I18N = {"en": {"shell.skip": "Skip to main content", "shell.menu": "Menu", "shell.approvals": "Approvals", "shell.myRequests": "My requests", "shell.assistant": "Assistant", "shell.close": "Close", "shell.allScreens": "All screens", "shell.signIn": "ThunderID sign-in", "shell.mailpit": "Mailpit emails", "shell.exampleData": "Example data (synthetic Swedish demo dataset)", "shell.previewStates": "Preview state:", "shell.stateDefault": "Default", "shell.stateEmpty": "Empty", "shell.stateError": "Error", "shell.statePending": "Approval pending", "shell.bannerEmptyTitle": "Empty state preview", "shell.bannerEmptyBody": "No items match the current filter. Clear filters or create a new record to continue.", "shell.bannerErrorTitle": "Service error preview", "shell.bannerErrorBody": "Could not reach rental-core through the Choreo Labs API Platform Gateway (HTTP 503). Retry in a moment.", "shell.bannerPendingTitle": "Approval pending preview", "shell.bannerPendingBody": "An agent proposed a consequential action. A human approver must review it in the Approvals queue or via the Mailpit email link.", "shell.poweredBy": "Demo built on Choreo Labs · ThunderID · API Platform Gateway · Agent Manager", "shell.agentCannot": "Agents propose only — consequential actions require human approval.", "shell.chatPlaceholder": "Ask the assistant (demo prompt)...", "shell.send": "Send", "shell.navPersona": "Role navigation", "shell.navSwitch": "Switch persona", "role.customerOrderer": "Site worker", "role.customerAdmin": "Company admin", "role.counter": "Counter & Sales", "role.depot": "Depot & Driver", "role.service": "Service Technician", "role.manager": "Branch Manager", "role.shared": "Shared views", "act.view": "View", "act.edit": "Edit", "act.approve": "Approve", "act.reject": "Reject", "act.accept": "Accept", "act.decline": "Decline", "act.confirm": "Confirm booking", "act.submitRequest": "Submit booking request", "act.requestBooking": "Request booking", "act.requestExtension": "Request extension", "act.viewContract": "View contract", "act.inviteUser": "Invite user", "act.sendQuote": "Propose & send quote", "act.dispatchRoute": "Approve & dispatch route", "act.markDelivered": "Mark delivered", "act.saveInspection": "Save inspection", "act.issueInvoice": "Issue invoice", "act.createWorkOrder": "Create work order", "act.groundMachine": "Propose grounding", "act.filter": "Filter", "act.reset": "Reset", "act.backCatalog": "Back to catalog", "act.downloadPdf": "Download PDF", "act.openApproval": "Open approval in portal", "status.available": "Available", "status.lowStock": "1 unit free", "status.requested": "Requested", "status.reserved": "Reserved (48 h hold)", "status.confirmed": "Confirmed", "status.ready": "Ready", "status.onRent": "On rent", "status.returned": "Returned", "status.closed": "Closed", "status.pending": "Pending approval", "status.approved": "Approved", "status.rejected": "Rejected", "status.draft": "Draft", "status.sent": "Sent", "status.accepted": "Accepted", "status.paid": "Paid", "status.issued": "Issued", "status.overdue": "Overdue", "status.inService": "In service", "status.grounded": "Grounded", "status.scheduled": "Scheduled", "status.inProgress": "In progress", "status.waitingParts": "Waiting parts", "status.done": "Done", "status.enRoute": "En route", "status.planned": "Planned", "status.creditPass": "Within credit limit", "status.creditExceeded": "Credit limit exceeded", "status.denied403": "Denied (403)", "toast.approved": "Approval recorded. Notification logged in Mailpit.", "toast.rejected": "Proposal rejected. Agent action was not executed.", "toast.edited": "Edit mode opened for this proposal (wireframe preview).", "toast.submitted": "Booking request submitted (status: REQUESTED).", "toast.accepted": "Quote accepted. Booking request created for counter confirmation.", "toast.couldNotDeliver": "Delivery marked failed with reason logged to dispatch.", "toast.declined": "Quote declined.", "toast.delivered": "Stop marked delivered with signature and photo.", "toast.saved": "Saved in wireframe preview.", "toast.issued": "Invoice issued and visible in customer portal.", "toast.agentDemo": "Demo wireframe: free-text chat is simulated with seeded agent traces.", "appr.what": "What", "appr.why": "Why", "appr.now": "Now", "appr.proposed": "Proposed", "appr.metaPrefix": "Proposed by", "appr.approver": "Approver", "appr.notifyNote": "Notifies via portal badge + Mailpit email", "idx.title": "Nordvik Maskinuthyrning — UX Wireframes", "idx.sub": "Clickable hi-fi wireframes covering all 22 screens across 5 personas + shared views. English default with live SV/EN switch and synthetic Swedish example data.", "idx.startDemo": "Start demo at ThunderID sign-in", "idx.openCustomer": "Open customer portal", "idx.storyTitle": "Demo story anchor", "idx.storyBody": "Byggpartner Väst AB orders machines from Depot Göteborg for project Skola Mölndal etapp 2 (CC-410 Mark). Four Choreo Labs agents assist across booking, quoting, logistics and damage triage — always proposing, never executing consequential actions without human approval.", "idx.brandTitle": "Nordvik brand tokens (WCAG 2.2 AA checked)", "idx.groupCustomer": "Customer portal (Screens 1–8)", "idx.groupCounter": "Counter & Sales (Screens 9–12)", "idx.groupDepot": "Depot & Driver (Screens 13–14)", "idx.groupService": "Service Technician (Screens 15–17)", "idx.groupManager": "Branch Manager (Screens 18–20)", "idx.groupShared": "Shared views (Screens 21–22)", "nav.s1": "1. Catalog", "nav.s2": "2. Model detail", "nav.s3": "3. Booking request", "nav.s4": "4. My bookings", "nav.s5": "5. Quotes", "nav.s6": "6. Invoices", "nav.s7": "7. Company admin", "nav.s8": "8. Booking assistant", "nav.s9": "9. Counter dashboard", "nav.s10": "10. Booking requests", "nav.s11": "11. Quote builder", "nav.s12": "12. Depot calendar", "nav.s13": "13. Dispatch board", "nav.s14": "14. Driver today", "nav.s15": "15. Check-out / check-in", "nav.s16": "16. Damage reports", "nav.s17": "17. Maintenance board", "nav.s18": "18. Approvals queue", "nav.s19": "19. Customer accounts", "nav.s20": "20. Invoices & audit log", "nav.s21": "21. ThunderID sign-in", "nav.s22": "22. Approvals email (Mailpit)", "s1.title": "Machine catalog", "s1.sub": "Browse available machines across your linked depots. Prices excl. 25% VAT.", "s1.searchPh": "Search model, category or spec (e.g. minigrävare, lift)...", "s1.depotLabel": "Depot", "s1.catAll": "All categories", "s1.catExcavators": "Excavators", "s1.catLifts": "Lifts", "s1.catCompactors": "Compactors", "s1.catGenerators": "Generators", "s1.catScaffolding": "Scaffolding", "s1.catTools": "Small tools", "s1.perDay": "kr/day", "s1.perWeek": "kr/week", "s1.unitsFree": "units free at Depot Göteborg", "s1.unitFree": "unit free at Depot Göteborg", "s1.viewModel": "View details", "s1.askAssistant": "Ask booking assistant", "s2.title": "Machine model detail", "s2.specs": "Specifications", "s2.rates": "Rates & deposit", "s2.dailyRate": "Daily rate", "s2.weeklyRate": "Weekly rate (5+ days)", "s2.deposit": "Security deposit", "s2.includedHours": "Included meter hours", "s2.hoursPerDay": "8 h / day (extra hours billed)", "s2.certReq": "Certificate & safety requirement", "s2.certVal": "Recommended: Grävmaskinsutbildning / site safety briefing", "s2.availTitle": "Check availability", "s2.fromDate": "From date", "s2.toDate": "To date", "s2.availResult": "2 units available at Depot Göteborg for 2027-01-18 – 2027-01-22 (5 days → weekly rate applies).", "s2.addonsTitle": "Recommended add-ons", "s2.addonTilt": "Tilt bucket (Tiltskopa) — +250 kr/day", "s2.addonKit": "Safety kit (helmet, vest, cones) — +150 kr/rental", "s2.addonWaiver": "Damage waiver (8% of rental) — covers minor accidental damage", "s2.specWeight": "Operating weight", "s2.specDigDepth": "Max dig depth", "s2.specFuel": "Fuel", "s2.specWidth": "Track width", "s3.title": "New booking request", "s3.sub": "Units are held for 48 hours while a booking is RESERVED, until Nordvik counter staff confirms it.", "s3.sectionMachines": "Selected machines & dates", "s3.sectionProject": "Project, cost centre & delivery", "s3.project": "Project", "s3.costCentre": "Cost centre", "s3.fulfilment": "Delivery or pickup", "s3.deliveryOpt": "Delivery to site (Zone 2 — 950 kr each way)", "s3.pickupOpt": "Customer pickup at Depot Göteborg (Free)", "s3.siteAddress": "Site address", "s3.notes": "Site contact & access notes", "s3.summaryTitle": "Price summary (excl. VAT)", "s3.lineRental": "Rental (weekly rate, 5 days)", "s3.lineAgreement": "Price agreement discount (8%)", "s3.lineTransport": "Transport Zone 2 (delivery + pickup)", "s3.lineWaiver": "Damage waiver (8%)", "s3.lineDeposit": "Refundable deposit (held on confirm)", "s3.totalExcl": "Estimated total excl. VAT", "s3.vatNote": "+ 25% VAT on final invoice", "s4.title": "My bookings", "s4.sub": "Track active, upcoming and returned rentals for your projects.", "s4.colBooking": "Booking", "s4.colMachines": "Machines", "s4.colProject": "Project / Cost centre", "s4.colPeriod": "Period", "s4.colStatus": "Status", "s4.detailTitle": "Booking detail", "s4.timeline": "Status timeline", "s4.tlSent": "Request sent", "s4.tlConfirmed": "Confirmed", "s4.tlOnWay": "On its way", "s4.tlOnSite": "On site", "s4.tlDueBack": "Due back", "s4.tlReturned": "Returned", "s4.tlInvoiced": "Invoiced", "s4.deliveryWin": "Delivery window", "s4.contractBox": "Rental contract", "s4.contractNote": "Created when Nordvik counter confirms the booking · Estimated deposit 8 000 kr.", "s4.extNote": "Need the machines longer? Request an extension — depot checks availability first.", "s5.title": "Received quotes", "s5.sub": "Review offers from Nordvik Maskinuthyrning. Accepting a quote creates a booking request for counter confirmation.", "s5.validUntil": "Valid until", "s5.preparedBy": "Prepared by", "s5.colItem": "Line item", "s5.colQty": "Qty / Days", "s5.colAmount": "Amount (SEK)", "s5.upsellNote": "Includes recommended add-ons reviewed by Johan Berg (counter).", "s6.title": "Invoices by project & cost centre", "s6.sub": "Cost control across sites and cost centres. All totals include 25% Swedish VAT.", "s6.filterProject": "Project", "s6.filterCc": "Cost centre", "s6.allProjects": "All projects", "s6.allCc": "All cost centres", "s6.colInvoice": "Invoice", "s6.colDue": "Due date", "s6.colExcl": "Excl. VAT", "s6.colVat": "VAT (25%)", "s6.colTotal": "Total", "s6.breakdownTitle": "Invoice breakdown", "s7.title": "Company administration", "s7.sub": "Manage users, projects and cost centres for Byggpartner Väst AB. Credit limits are read-only.", "s7.creditTitle": "Credit limit & current exposure (read-only)", "s7.creditLimit": "Credit limit", "s7.creditUsed": "Current exposure (open invoices + confirmed bookings + deposits)", "s7.creditAvail": "Available credit", "s7.usersTitle": "Company users", "s7.colName": "Name", "s7.colEmail": "Email", "s7.colRole": "Role", "s7.projectsTitle": "Active projects & cost centres", "s7.approvalRule": "Site worker approval rule: requests go directly to Nordvik (optional company admin pre-approval off).", "s8.title": "Booking assistant", "s8.sub": "Describe what you need in Swedish or English. The assistant checks live depot stock and creates a booking request — it cannot confirm.", "s8.scopeNotice": "Agent identity: agent-booking-assistant · Scopes: read, booking:request · Routed via Choreo Labs API Platform Gateway (MCP).", "s8.proposalTitle": "Proposed booking request", "s8.reviewSubmit": "Review & submit request", "s9.title": "Counter & sales dashboard", "s9.sub": "Today's operations at Depot Göteborg (Ringön).", "s9.kpiPickups": "Pickups today", "s9.kpiReturns": "Returns today", "s9.kpiRequests": "Pending requests", "s9.kpiQuotes": "Quotes awaiting reply", "s9.todayPickups": "Today's pickups & deliveries", "s9.todayReturns": "Expected returns today", "s9.colTime": "Window", "s9.colCustomer": "Customer", "s9.colAsset": "Machine / Unit", "s9.colType": "Fulfilment", "s10.title": "Booking requests queue", "s10.sub": "Review incoming customer requests, verify credit exposure and confirm bookings.", "s10.creditCheck": "Credit check", "s10.creditOkDesc": "Byggpartner Väst AB: exposure 142 500 kr + this booking 11 400 kr = 153 900 kr / 250 000 kr limit.", "s10.creditOverTitle": "Credit override variant (Sjöbris Bygg AB)", "s10.creditOverDesc": "Sjöbris Bygg AB: exposure 188 000 kr + booking B-2027-000125 (24 500 kr) = 212 500 kr / 200 000 kr limit. Booking stays RESERVED until Branch Manager approves.", "s10.routeToManager": "Route credit override to Branch Manager", "s11.title": "Quote builder", "s11.sub": "Turn booking request B-2027-000124 into a formal quote with upsell suggestions.", "s11.agentSuggestions": "Quote & Upsell Agent suggestions", "s11.agentWhy": "Based on Byggpartner Väst AB's 4 previous rentals on earthworks projects.", "s11.manualDiscount": "Manual discount (%)", "s11.discountRule": "Discounts above 10% require Branch Manager approval.", "s11.addLine": "Include in quote", "s12.title": "Depot availability calendar", "s12.sub": "Units × days schedule for Depot Göteborg (Week 3, Jan 2027).", "s12.legendAvail": "Available", "s12.legendRent": "On rent", "s12.legendRes": "Reserved", "s12.legendSvc": "In service", "s12.legendGround": "Grounded", "s12.colUnit": "Unit & model", "s13.title": "Dispatch board", "s13.sub": "Tomorrow's transport jobs (7 jobs, 2 drivers) at Depot Göteborg.", "s13.routeA": "Route A — Karim Haddad (Truck NV-TR-01)", "s13.routeB": "Route B — Mikael Holm (Truck NV-TR-02)", "s13.colStop": "Stop", "s13.colAddress": "Site address", "s13.colJob": "Job", "s14.title": "Driver today", "s14.sub": "Mobile-ready stop list for Karim Haddad · Truck NV-TR-01 · Depot Göteborg.", "s14.navHint": "Navigation hint: E6 south → exit 68 Mölndal Centrum → 4 min to site gate.", "s14.receivedBy": "Received by (required)", "s14.sigLabel": "Recipient signature (optional)", "s14.sigNote": "Signature optional, name and photos required", "s14.sigHint": "Tap or sign here — Site contact: Erik Sandberg", "s14.photoLabel": "Delivery photo", "s14.photoBtn": "Attach condition photo", "s14.completedStops": "Completed today", "s14.couldNotDeliver": "Could not deliver", "s14.failReason": "Reason if unable to deliver", "s14.reasonGate": "Site gate locked / no access", "s14.reasonNoOne": "No recipient on site", "s14.reasonUnsafe": "Access blocked or unsafe ground", "s14.reasonAddress": "Wrong site address", "s15.title": "Check-out / check-in inspection", "s15.sub": "Record meter hours, fuel level, safety checklist and condition photos for NV-EX-0012 (Booking B-2027-000118).", "s15.modeOut": "Check-out (2027-01-12)", "s15.modeIn": "Check-in (2027-01-16)", "s15.meterHours": "Meter hours (h)", "s15.fuelLevel": "Fuel level (%)", "s15.checklist": "Condition checklist", "s15.chkHydraulics": "Hydraulics & hoses leak-free", "s15.chkTracks": "Tracks / undercarriage intact", "s15.chkBucket": "Bucket edge & teeth undamaged (flagged at check-in)", "s15.chkClean": "Cleaned to standard (no heavy mud)", "s15.photos": "Condition photos", "s16.title": "Damage reports & triage", "s16.sub": "Compare check-out vs check-in photos and review the Damage Triage Agent assessment.", "s16.compareTitle": "Photo comparison — NV-EX-0012", "s16.checkoutPhoto": "Check-out · 2027-01-12 · 1 248 h · 100% fuel", "s16.checkinPhoto": "Check-in · 2027-01-16 · 1 286 h · 30% fuel", "s16.triageTitle": "Damage Triage Agent assessment", "s16.severity": "Severity: Minor structural wear (bucket cutting edge dent ~8 cm)", "s16.chargeEst": "Proposed damage charge: 2 850 kr · Fuel refill (28 l × 22,50 kr + 250 kr fee): 880 kr", "s16.waiverCheck": "Customer damage waiver on B-2027-000118: Not purchased.", "s17.title": "Maintenance board", "s17.sub": "Service intervals, active work orders and downtime blocks at Depot Göteborg.", "s17.dueTitle": "Service due & overdue alerts", "s17.overdueNote": "NV-EX-0007 (Minigrävare 1,8 t) is 15 meter hours past its 500 h service interval.", "s17.woTitle": "Work orders", "s17.colWo": "Work order", "s17.colReason": "Reason", "s17.colSlot": "Downtime slot", "s18.title": "Branch manager approvals queue", "s18.sub": "Every consequential action proposed by an agent or exceeding staff thresholds waits here.", "s18.filterAll": "All pending (5)", "s18.filterDamage": "Damage charges", "s18.filterCredit": "Credit overrides", "s18.filterDiscount": "Discounts >10%", "s18.filterGround": "Service lock", "s18.filterInvoice": "Invoices", "s19.title": "Customer accounts & credit limits", "s19.sub": "Monitor exposure, price agreements and payment terms across all customer organizations.", "s19.colOrg": "Customer company & org. no.", "s19.colAgreement": "Price agreement", "s19.colLimit": "Credit limit", "s19.colExposure": "Exposure", "s19.colTerms": "Terms", "s20.title": "Invoices to issue & agent audit log", "s20.sub": "Approve and issue draft invoices, and inspect every state change with ThunderID agent client_id and trace ID.", "s20.invoicesTitle": "Draft invoices ready to issue", "s20.auditTitle": "Audit log (filterable by agent)", "s20.filterAgent": "Filter by actor / agent", "s20.allActors": "All actors & agents", "s20.colTimestamp": "Time (CET)", "s20.colActor": "Actor / Agent client_id", "s20.colAction": "Action & target", "s20.colTrace": "Trace ID", "s20.colOutcome": "Outcome", "s21.title": "Sign in with ThunderID", "s21.signInTo": "Sign in to", "s21.tagline": "The right machine, on time, on site.", "s21.orgPreview": "Preview organization branding", "s21.emailLabel": "Work email", "s21.passLabel": "Password", "s21.signInBtn": "Sign in", "s21.demoQuick": "Demo quick-switch accounts", "s21.footer": "Secured by Choreo Labs ThunderID · Local demo realm", "s22.title": "Mailpit — Local approval emails", "s22.sub": "All portal notifications and approval alerts land in local Mailpit (no external mail sent).", "s22.inboxTitle": "Inbox (3 messages)", "s22.from": "From", "s22.to": "To", "s22.subject": "Subject", "d.33594af5": "Category: Excavators · Linked depot: Depot Göteborg (Ringön)", "d.9c1ccf9e": "Your company agreement (Byggpartner Väst AB) gives 8% off standard rental rates.", "d.d14dba69": "Pending counter confirmation at Depot Göteborg.", "d.34e36c63": "Add-on", "d.43e93c2a": "Safety kit (helmet, vest, cones)", "d.be8e8350": "Damage waiver (8%)", "d.6261069c": "Transport Zone 2 (delivery + pickup)", "d.2b2a0d99": "Customer agreement discount (8%)", "d.d9489865": "Total excl. VAT", "d.d7847299": "agreement", "d.d08f3cf7": "Transport Zone 1 (delivery + pickup)", "d.b347445a": "Fuel refill (28 l × 22,50 kr + 250 kr service fee)", "d.44175e17": "Approved damage charge — bucket edge repair (edited by Branch Manager)", "d.d1926e56": "Prompt from Erik Sandberg:", "d.69f75139": "free", "d.3e19fd12": "free", "d.b8c89789": "Transport Zone 2 (Mölndal, delivery + pickup)", "d.6fee6f7a": "Assistant creates REQUESTED only — Nordvik counter staff confirms.", "d.497f15c7": "I checked Depot Göteborg for 2027-01-18 – 2027-01-22 (5 days, weekly rate):", "d.84b789c4": "Delivery Zone 2 Mölndal", "d.e797fdad": "Booking Assistant", "d.1db48896": "deliveries", "d.047ca892": "counter", "d.07844ec0": "damage flagged", "d.21407404": "credit check pending", "d.9272003f": "sent", "d.b9f873c5": "Delivery", "d.606c5d04": "Counter pickup", "d.2d383c6d": "Send quote Q-2027-0042 to Byggpartner Väst AB", "d.c8bacb08": "Send quote Q-2027-0042 (11 547 kr excl. VAT) with tilt bucket, safety kit and 8% damage waiver to Anna Lindberg.", "d.b9f2601b": "Customer requested Minigrävare 1,8 t + Saxlift 8 m for Skola Mölndal etapp 2; add-ons match past earthworks jobs.", "d.2ca2e7c4": "Quote Q-2027-0042 in DRAFT (not visible to customer).", "d.8261286f": "Mark SENT, expose in customer portal, and send Mailpit email to anna@byggpartner.example.", "d.1ff772b2": "Counter & Sales (Johan Berg)", "d.90558773": "Upsell", "d.7394f1f0": "Safety kit", "d.841117a1": "Transport Zone 2", "d.6d2ea994": "Agreement discount", "d.19c5254c": "used on 3 of 4 past excavator jobs", "d.21f1aa57": "school site requirement", "d.bdf0b68e": "Damage waiver 8%", "d.d87a6997": "avoids unexpected repair charges", "d.d436c96b": "Mon 18 Jan", "d.89837511": "Tue 19 Jan", "d.b7a1b078": "Wed 20 Jan", "d.a4b7b543": "Thu 21 Jan", "d.b2805b8e": "Fri 22 Jan", "d.6268b35d": "Draft quote ready", "d.3e7bba8a": "I added Tiltskopa, Safety kit and 8% Damage waiver based on Byggpartner Väst AB's history. Manual discount is 0% (within counter authority).", "d.922cd793": "Quote & Upsell Agent", "d.846e733c": "Dispatch tomorrow's 2 routes (7 transport jobs)", "d.202de441": "Dispatch Route A (Karim Haddad, 4 stops) and Route B (Mikael Holm, 3 stops) for 2027-01-18.", "d.48f6e3f3": "All customer delivery windows met; total driving distance reduced by 18 km vs ungrouped sequence.", "d.deeb63d6": "7 jobs in PLANNED status; drivers do not see tomorrow's stops yet.", "d.4283befe": "Move all 7 jobs to DISPATCHED and publish stop lists to Driver Today view.", "d.a338c5dd": "Depot Lead (Depot Göteborg)", "d.34ca6da1": "Role to confirm", "d.c2636294": "Sent to Depot Lead · Pending approval", "d.5e37b00e": "View in approvals queue", "d.4ccd296c": "Deliver", "d.0ded0809": "Pickup", "d.b69e6561": "STOP #1 · NEXT", "d.15386a85": "STOP #2 · UPCOMING", "d.1a1a4f1e": "Depot loading completed (Ringön)", "d.55c8d3d8": "Route proposal ready", "d.83da43e8": "Grouped 7 Göteborg jobs into 2 trucks respecting Mölndal and Askim morning windows. Needs Depot Lead approval to dispatch.", "d.198b521a": "Logistics Planner", "d.279b4157": "Check-out: 1 248 h (+38 h used, within 40 h allowance)", "d.f39f0b1f": "Check-out: 100% → missing ~28 l diesel", "d.e9a6e092": "Open damage triage", "d.cb847339": "Propose damage & fuel charge on B-2027-000118 (NV-EX-0012)", "d.4ac678bf": "Charge Byggpartner Väst AB 2 850 kr for bucket edge repair + 880 kr fuel refill, and open Work Order WO-2027-0084.", "d.21bbd307": "Check-in photo shows ~8 cm dent on cutting edge absent at check-out; fuel dropped from 100% to 30%; no damage waiver.", "d.b283784e": "Damage report DR-2027-0019 in ASSESSED; invoice INV-2027-0318 draft has rental + transport only.", "d.29f13566": "Add damage + fuel lines to INV-2027-0318 draft (editable by Branch Manager) and schedule repair.", "d.c2dfbaac": "Branch Manager (Peter Åkesson)", "d.76ffa4a3": "Sent to Branch Manager · Pending approval", "d.db0146f8": "DR-2027-0019 · Charge proposed", "d.2373be8e": "Lock NV-EX-0007 in service for overdue 500 h service", "d.4fa58ed2": "Set NV-EX-0007 to IN SERVICE until the 500 h service is done, and lock new bookings (Work Order WO-2027-0085, Tue 19 Jan).", "d.d4dce4e6": "Unit reached 515 meter hours (15 h past 500 h scheduled service interval).", "d.62edbfe8": "NV-EX-0007 status: AVAILABLE (could be booked by counter).", "d.d076ced4": "Status: IN SERVICE until WO-2027-0085 completes; new bookings locked; downtime 2027-01-19 – 2027-01-20.", "d.a4df2248": "Bucket cutting edge repair (DR-2027-0019)", "d.a4ce770a": "500 h interval service (+15 h overdue)", "d.14763205": "Hydraulic seal replacement", "d.0ca5065e": "Triage summary (2 items)", "d.d2d338f6": "bucket edge dent + 28 l fuel missing → charge proposal sent to Branch Manager.", "d.62038510": "515 h / 500 h service overdue → service lock proposal drafted.", "d.1c86d4c6": "Damage & Maintenance Triage", "d.5b98f11f": "Damage & fuel charge — B-2027-000118 (Byggpartner Väst AB)", "d.5da62388": "Add 2 850 kr bucket edge repair + 880 kr fuel refill to invoice draft INV-2027-0318.", "d.e4d8d17d": "Check-in photo shows new ~8 cm dent; fuel 30%; no damage waiver.", "d.8c6ad600": "Invoice draft INV-2027-0318: 6 084 kr excl. VAT.", "d.aecd5907": "After Edit (2 500 kr damage + 880 kr fuel): 9 464 kr excl. VAT, 2 366 kr VAT, 11 830 kr total.", "d.d2ccd709": "Credit limit override — B-2027-000125 (Sjöbris Bygg AB)", "d.ccd22b17": "Allow confirmation of booking B-2027-000125 (24 500 kr) despite exceeding credit limit by 12 500 kr.", "d.fa8a7ab1": "Customer has 188 000 kr open exposure vs 200 000 kr limit; payment history on time.", "d.7fb9bcc2": "Booking B-2027-000125 held in RESERVED (48 h hold).", "d.d5a7def0": "Confirm booking and issue contract with 12 500 kr temporary override.", "d.3bae63e3": "Manual discount 14% — Quote Q-2027-0045 (Lindqvist Mark AB)", "d.614b3974": "Approve 14% manual discount on 3-week Grävmaskin 8 t quote (above 10% counter threshold).", "d.8133ea2b": "Multi-week winter project; customer requested volume match.", "d.0b41f34f": "Quote Q-2027-0045 blocked in DRAFT (discount > 10%).", "d.b652e94e": "Unlock and allow counter to send Q-2027-0045.", "d.1e06c83c": "Service lock — NV-EX-0007 (Minigrävare 1,8 t)", "d.83effc4e": "Set NV-EX-0007 to IN SERVICE until the 500 h service is done, and lock new bookings.", "d.16d16f78": "15 meter hours overdue on 500 h scheduled service interval.", "d.8ceb2c23": "NV-EX-0007 status: AVAILABLE.", "d.ab45c232": "NV-EX-0007 status: IN SERVICE + Work Order WO-2027-0085 (new bookings locked).", "d.36ebd069": "Issue invoice INV-2027-0318 (Byggpartner Väst AB)", "d.bc8899ff": "Issue final invoice INV-2027-0318 (11 830 kr incl. 25% VAT) for project Kv. Älven 4 / CC-410 Mark.", "d.de0bf0fd": "Rental closed and damage/fuel lines verified.", "d.1e88f142": "INV-2027-0318 status: DRAFT.", "d.84cbc214": "Status: ISSUED, visible in customer portal, email sent to Mailpit.", "d.b87d9e2f": "Governance & Trace Check", "d.65d2b323": "All 4 Choreo Labs agents authenticate with distinct ThunderID client_id tokens. The denied 403 row proves agent-booking-assistant cannot confirm bookings.", "d.3d516bc7": "Governance & Approvals", "d.21fda043": "Themed ThunderID hosted sign-in showing Nordvik Maskinuthyrning branding and multi-org context.", "d.98a00579": "[Approval needed] Damage charge B-2027-000118", "d.84c526f9": "Quote Q-2027-0042 from Nordvik Maskinuthyrning", "d.f475f51f": "[Approval needed] Credit override — Sjöbris Bygg AB", "d.1b376c85": "[Approval needed] Damage & fuel charge on B-2027-000118 (NV-EX-0012)", "d.57407052": "agent-damage-triage proposed a 2 850 kr bucket edge repair charge and 880 kr fuel refill for Byggpartner Väst AB (Booking B-2027-000118). Review the check-out vs check-in photos and approve, edit or reject in the portal.", "d.6c9ed551": "Quote Q-2027-0042 — Skola Mölndal etapp 2", "d.f78f9b8d": "Your quote for Minigrävare 1,8 t and Saxlift 8 m (11 547 kr excl. VAT) is ready to review in the customer portal.", "d.7fd5987f": "Booking B-2027-000125 pushes Sjöbris Bygg AB to 212 500 kr against their 200 000 kr limit. Booking is held in RESERVED until your decision.", "d.9ccf64de": "Use the org switcher on Screen 21 to preview ThunderID branding, or inspect local approval emails in Mailpit on Screen 22.", "d.3129f541": "Demo Guide", "d.7d010443": ""}, "sv": {"shell.skip": "Hoppa till huvudinnehåll", "shell.menu": "Meny", "shell.approvals": "Godkännanden", "shell.myRequests": "Mina förfrågningar", "shell.assistant": "Assistent", "shell.close": "Stäng", "shell.allScreens": "Alla vyer", "shell.signIn": "ThunderID-inloggning", "shell.mailpit": "Mailpit e-post", "shell.exampleData": "Exempeldata (syntetisk svensk demodata)", "shell.previewStates": "Förhandsvisa läge:", "shell.stateDefault": "Standard", "shell.stateEmpty": "Tom", "shell.stateError": "Fel", "shell.statePending": "Väntar på godkännande", "shell.bannerEmptyTitle": "Förhandsvisning: tomt läge", "shell.bannerEmptyBody": "Inga poster matchar aktuellt filter. Rensa filtren eller skapa en ny post för att fortsätta.", "shell.bannerErrorTitle": "Förhandsvisning: tjänstefel", "shell.bannerErrorBody": "Kunde inte nå rental-core via Choreo Labs API Platform Gateway (HTTP 503). Försök igen om en stund.", "shell.bannerPendingTitle": "Förhandsvisning: väntar på godkännande", "shell.bannerPendingBody": "En agent har föreslagit en åtgärd som kräver beslut. En godkännare måste granska den i kön eller via länken i Mailpit.", "shell.poweredBy": "Demo byggd på Choreo Labs · ThunderID · API Platform Gateway · Agent Manager", "shell.agentCannot": "Agenter ger endast förslag — bindande åtgärder kräver mänskligt godkännande.", "shell.chatPlaceholder": "Fråga assistenten (demoläge)...", "shell.send": "Skicka", "shell.navPersona": "Rollnavigering", "shell.navSwitch": "Byt rollvy", "role.customerOrderer": "Platsbeställare", "role.customerAdmin": "Företagsadmin", "role.counter": "Disk & Sälj", "role.depot": "Depå & Chaufför", "role.service": "Servicetekniker", "role.manager": "Depåchef", "role.shared": "Delade vyer", "act.view": "Visa", "act.edit": "Ändra", "act.approve": "Godkänn", "act.reject": "Avvisa", "act.accept": "Acceptera", "act.decline": "Avböj", "act.confirm": "Bekräfta bokning", "act.submitRequest": "Skicka bokningsförfrågan", "act.requestBooking": "Begär bokning", "act.requestExtension": "Begär förlängning", "act.viewContract": "Visa avtal", "act.inviteUser": "Bjud in användare", "act.sendQuote": "Föreslå och skicka offert", "act.dispatchRoute": "Godkänn och skicka rutt", "act.markDelivered": "Markera levererad", "act.saveInspection": "Spara besiktning", "act.issueInvoice": "Utfärda faktura", "act.createWorkOrder": "Skapa arbetsorder", "act.groundMachine": "Föreslå avställning", "act.filter": "Filtrera", "act.reset": "Återställ", "act.backCatalog": "Tillbaka till katalogen", "act.downloadPdf": "Ladda ner PDF", "act.openApproval": "Öppna godkännande i portalen", "status.available": "Ledig", "status.lowStock": "1 enhet ledig", "status.requested": "Förfrågan skickad", "status.reserved": "Reserverad (48 h)", "status.confirmed": "Bekräftad", "status.ready": "Klar för utlämning", "status.onRent": "Uthyrd", "status.returned": "Återlämnad", "status.closed": "Avslutad", "status.pending": "Väntar på godkännande", "status.approved": "Godkänd", "status.rejected": "Avvisad", "status.draft": "Utkast", "status.sent": "Skickad", "status.accepted": "Accepterad", "status.paid": "Betald", "status.issued": "Utfärdad", "status.overdue": "Förfallen", "status.inService": "På service", "status.grounded": "Avställd (osäker)", "status.scheduled": "Planerad", "status.inProgress": "Pågår", "status.waitingParts": "Väntar på delar", "status.done": "Klar", "status.enRoute": "På väg", "status.planned": "Planerad", "status.creditPass": "Inom kreditgräns", "status.creditExceeded": "Kreditgräns överskriden", "status.denied403": "Nekad (403)", "toast.approved": "Godkännande sparat. Avisering loggad i Mailpit.", "toast.rejected": "Förslaget avvisades. Ingen åtgärd utfördes.", "toast.edited": "Redigeringsläge öppnat för förslaget (wireframe-läge).", "toast.submitted": "Bokningsförfrågan skickad (status: FÖRFRÅGAN).", "toast.accepted": "Offert accepterad. Bokningsförfrågan skapad för bekräftelse av disken.", "toast.couldNotDeliver": "Leverans markerad som misslyckad och orsak loggad till körplanering.", "toast.declined": "Offert avböjd.", "toast.delivered": "Stopp markerat som levererat med signatur och foto.", "toast.saved": "Sparat i wireframe-förhandsvisningen.", "toast.issued": "Faktura utfärdad och synlig i kundportalen.", "toast.agentDemo": "Demoläge: fritextchatt simuleras med förifyllda agentspår.", "appr.what": "Vad", "appr.why": "Varför", "appr.now": "Nu", "appr.proposed": "Förslag", "appr.metaPrefix": "Föreslaget av", "appr.approver": "Godkännare", "appr.notifyNote": "Aviserar via portalbricka + Mailpit e-post", "idx.title": "Nordvik Maskinuthyrning — UX-wireframes", "idx.sub": "Klickbara hi-fi-wireframes för alla 22 vyer över 5 roller samt delade vyer. Engelska som standard med SV/EN-växlare och svensk exempeldata.", "idx.startDemo": "Starta demo vid ThunderID-inloggning", "idx.openCustomer": "Öppna kundportalen", "idx.storyTitle": "Demoberättelsens ankare", "idx.storyBody": "Byggpartner Väst AB hyr maskiner från Depot Göteborg för projektet Skola Mölndal etapp 2 (CC-410 Mark). Fyra Choreo Labs-agenter hjälper till med bokning, offert, logistik och skadebedömning — de ger alltid förslag och utför aldrig bindande åtgärder utan mänskligt godkännande.", "idx.brandTitle": "Nordvik varumärkesfärger (WCAG 2.2 AA-kontrollerade)", "idx.groupCustomer": "Kundportal (Vyer 1–8)", "idx.groupCounter": "Disk & Sälj (Vyer 9–12)", "idx.groupDepot": "Depå & Chaufför (Vyer 13–14)", "idx.groupService": "Servicetekniker (Vyer 15–17)", "idx.groupManager": "Depåchef (Vyer 18–20)", "idx.groupShared": "Delade vyer (Vyer 21–22)", "nav.s1": "1. Katalog", "nav.s2": "2. Modellvy", "nav.s3": "3. Bokningsförfrågan", "nav.s4": "4. Mina bokningar", "nav.s5": "5. Offerter", "nav.s6": "6. Fakturor", "nav.s7": "7. Företagsadmin", "nav.s8": "8. Bokningsassistent", "nav.s9": "9. Disköversikt", "nav.s10": "10. Bokningsförfrågningar", "nav.s11": "11. Offertbyggare", "nav.s12": "12. Depåkalender", "nav.s13": "13. Körplanering", "nav.s14": "14. Chaufför idag", "nav.s15": "15. Ut- & inlämning", "nav.s16": "16. Skaderapporter", "nav.s17": "17. Underhållstavla", "nav.s18": "18. Godkännandekö", "nav.s19": "19. Kundkonton", "nav.s20": "20. Fakturor & granskningslogg", "nav.s21": "21. ThunderID-inloggning", "nav.s22": "22. Godkännandemejl (Mailpit)", "s1.title": "Maskinkatalog", "s1.sub": "Bläddra bland lediga maskiner på era anslutna depåer. Priser exkl. 25 % moms.", "s1.searchPh": "Sök modell, kategori eller spec (t.ex. minigrävare, lift)...", "s1.depotLabel": "Depå", "s1.catAll": "Alla kategorier", "s1.catExcavators": "Grävmaskiner", "s1.catLifts": "Liftar", "s1.catCompactors": "Vibratorplattor", "s1.catGenerators": "Elverk", "s1.catScaffolding": "Ställningar", "s1.catTools": "Handverktyg", "s1.perDay": "kr/dag", "s1.perWeek": "kr/vecka", "s1.unitsFree": "enheter lediga på Depot Göteborg", "s1.unitFree": "enhet ledig på Depot Göteborg", "s1.viewModel": "Visa detaljer", "s1.askAssistant": "Fråga bokningsassistenten", "s2.title": "Maskinmodell", "s2.specs": "Specifikationer", "s2.rates": "Priser & deposition", "s2.dailyRate": "Dagspris", "s2.weeklyRate": "Veckopris (5+ dagar)", "s2.deposit": "Deposition", "s2.includedHours": "Inkluderade drifttimmar", "s2.hoursPerDay": "8 h / dag (extra timmar debiteras)", "s2.certReq": "Krav på utbildning & säkerhet", "s2.certVal": "Rekommenderat: Grävmaskinsutbildning / arbetsplatsgenomgång", "s2.availTitle": "Kontrollera tillgänglighet", "s2.fromDate": "Från datum", "s2.toDate": "Till datum", "s2.availResult": "2 enheter lediga på Depot Göteborg för 2027-01-18 – 2027-01-22 (5 dagar → veckopris gäller).", "s2.addonsTitle": "Rekommenderade tillval", "s2.addonTilt": "Tiltskopa — +250 kr/dag", "s2.addonKit": "Säkerhetspaket (hjälm, väst, koner) — +150 kr/hyra", "s2.addonWaiver": "Skadereducering (8 % av hyra) — täcker mindre olycksskador", "s2.specWeight": "Arbetsvikt", "s2.specDigDepth": "Max grävdjup", "s2.specFuel": "Bränsle", "s2.specWidth": "Bandbredd", "s3.title": "Ny bokningsförfrågan", "s3.sub": "Maskiner hålls reserverade i 48 timmar medan bokningen har status RESERVERAD, tills Nordviks diskpersonal bekräftar den.", "s3.sectionMachines": "Valda maskiner & datum", "s3.sectionProject": "Projekt, kostnadsställe & leverans", "s3.project": "Projekt", "s3.costCentre": "Kostnadsställe", "s3.fulfilment": "Leverans eller hämtning", "s3.deliveryOpt": "Leverans till arbetsplats (Zon 2 — 950 kr per väg)", "s3.pickupOpt": "Egen hämtning på Depot Göteborg (0 kr)", "s3.siteAddress": "Arbetsplatsadress", "s3.notes": "Platskontakt & leveransnotering", "s3.summaryTitle": "Prisöversikt (exkl. moms)", "s3.lineRental": "Hyra (veckopris, 5 dagar)", "s3.lineAgreement": "Avtalsrabatt (8 %)", "s3.lineTransport": "Transport Zon 2 (leverans + retur)", "s3.lineWaiver": "Skadereducering (8 %)", "s3.lineDeposit": "Återbetalningsbar deposition (vid bekräftelse)", "s3.totalExcl": "Beräknad summa exkl. moms", "s3.vatNote": "+ 25 % moms på slutfaktura", "s4.title": "Mina bokningar", "s4.sub": "Följ pågående, kommande och återlämnade hyror för dina projekt.", "s4.colBooking": "Bokning", "s4.colMachines": "Maskiner", "s4.colProject": "Projekt / Kostnadsställe", "s4.colPeriod": "Period", "s4.colStatus": "Status", "s4.detailTitle": "Bokningsdetaljer", "s4.timeline": "Statustidslinje", "s4.tlSent": "Förfrågan skickad", "s4.tlConfirmed": "Bekräftad", "s4.tlOnWay": "På väg", "s4.tlOnSite": "På plats", "s4.tlDueBack": "Retur närmar sig", "s4.tlReturned": "Återlämnad", "s4.tlInvoiced": "Fakturerad", "s4.deliveryWin": "Leveransfönster", "s4.contractBox": "Hyresavtal", "s4.contractNote": "Skapas när Nordviks diskpersonal bekräftar bokningen · Beräknad deposition 8 000 kr.", "s4.extNote": "Behöver du maskinerna längre? Begär förlängning — depån kontrollerar tillgänglighet först.", "s5.title": "Mottagna offerter", "s5.sub": "Granska offerter från Nordvik Maskinuthyrning. När du accepterar skapas en bokningsförfrågan som bekräftas av disken.", "s5.validUntil": "Giltig t.o.m.", "s5.preparedBy": "Upprättad av", "s5.colItem": "Radpost", "s5.colQty": "Antal / Dagar", "s5.colAmount": "Belopp (SEK)", "s5.upsellNote": "Innehåller rekommenderade tillval granskade av Johan Berg (disk).", "s6.title": "Fakturor per projekt & kostnadsställe", "s6.sub": "Kostnadskontroll per arbetsplats och kostnadsställe. Alla totaler inkluderar 25 % moms.", "s6.filterProject": "Projekt", "s6.filterCc": "Kostnadsställe", "s6.allProjects": "Alla projekt", "s6.allCc": "Alla kostnadsställen", "s6.colInvoice": "Faktura", "s6.colDue": "Förfallodatum", "s6.colExcl": "Exkl. moms", "s6.colVat": "Moms (25 %)", "s6.colTotal": "Totalt", "s6.breakdownTitle": "Fakturaspecifikation", "s7.title": "Företagsadministration", "s7.sub": "Hantera användare, projekt och kostnadsställen för Byggpartner Väst AB. Kreditgräns är skrivskyddad.", "s7.creditTitle": "Kreditgräns & aktuell exponering (skrivskyddad)", "s7.creditLimit": "Kreditgräns", "s7.creditUsed": "Aktuell exponering (öppna fakturor + bekräftade bokningar + depositioner)", "s7.creditAvail": "Tillgänglig kredit", "s7.usersTitle": "Företagsanvändare", "s7.colName": "Namn", "s7.colEmail": "E-post", "s7.colRole": "Roll", "s7.projectsTitle": "Aktiva projekt & kostnadsställen", "s7.approvalRule": "Godkännanderegel för platsbeställare: förfrågningar går direkt till Nordvik (valfritt förhandsgodkännande av företagsadmin avstängt).", "s8.title": "Bokningsassistent", "s8.sub": "Beskriv vad du behöver på svenska eller engelska. Assistenten kontrollerar depålager och skapar en bokningsförfrågan — den kan inte bekräfta.", "s8.scopeNotice": "Agentidentitet: agent-booking-assistant · Behörigheter: read, booking:request · Via Choreo Labs API Platform Gateway (MCP).", "s8.proposalTitle": "Föreslagen bokningsförfrågan", "s8.reviewSubmit": "Granska & skicka förfrågan", "s9.title": "Disk & sälj — översikt", "s9.sub": "Dagens händelser på Depot Göteborg (Ringön).", "s9.kpiPickups": "Utlämningar idag", "s9.kpiReturns": "Returer idag", "s9.kpiRequests": "Väntande förfrågningar", "s9.kpiQuotes": "Offerter utan svar", "s9.todayPickups": "Dagens utlämningar & leveranser", "s9.todayReturns": "Förväntade returer idag", "s9.colTime": "Tidsfönster", "s9.colCustomer": "Kund", "s9.colAsset": "Maskin / Enhet", "s9.colType": "Leveranssätt", "s10.title": "Kö för bokningsförfrågningar", "s10.sub": "Granska inkommande kundförfrågningar, kontrollera kreditexponering och bekräfta bokningar.", "s10.creditCheck": "Kreditkontroll", "s10.creditOkDesc": "Byggpartner Väst AB: exponering 142 500 kr + denna bokning 11 400 kr = 153 900 kr / 250 000 kr gräns.", "s10.creditOverTitle": "Kreditöverskridning — variant (Sjöbris Bygg AB)", "s10.creditOverDesc": "Sjöbris Bygg AB: exponering 188 000 kr + bokning B-2027-000125 (24 500 kr) = 212 500 kr / 200 000 kr gräns. Bokningen förblir RESERVERAD tills depåchef godkänner.", "s10.routeToManager": "Skicka kreditundantag till depåchef", "s11.title": "Offertbyggare", "s11.sub": "Omvandla bokningsförfrågan B-2027-000124 till en offert med merförsäljningsförslag.", "s11.agentSuggestions": "Förslag från offert- och merförsäljningsagenten", "s11.agentWhy": "Baserat på Byggpartner Väst AB:s 4 tidigare hyror på markprojekt.", "s11.manualDiscount": "Manuell rabatt (%)", "s11.discountRule": "Rabatter över 10 % kräver godkännande av depåchef.", "s11.addLine": "Lägg till i offert", "s12.title": "Depåkalender — tillgänglighet", "s12.sub": "Enheter × dagar för Depot Göteborg (Vecka 3, jan 2027).", "s12.legendAvail": "Ledig", "s12.legendRent": "Uthyrd", "s12.legendRes": "Reserverad", "s12.legendSvc": "På service", "s12.legendGround": "Avställd", "s12.colUnit": "Enhet & modell", "s13.title": "Körplanering", "s13.sub": "Morgondagens transportuppdrag (7 uppdrag, 2 chaufförer) på Depot Göteborg.", "s13.routeA": "Rutt A — Karim Haddad (Lastbil NV-TR-01)", "s13.routeB": "Rutt B — Mikael Holm (Lastbil NV-TR-02)", "s13.colStop": "Stopp", "s13.colAddress": "Arbetsplatsadress", "s13.colJob": "Uppdrag", "s14.title": "Chaufför idag", "s14.sub": "Mobilanpassad stopplista för Karim Haddad · Lastbil NV-TR-01 · Depot Göteborg.", "s14.navHint": "Navigerings tips: E6 söderut → avfart 68 Mölndal Centrum → 4 min till grind.", "s14.receivedBy": "Mottagen av (obligatoriskt)", "s14.sigLabel": "Mottagarens signatur (valfri)", "s14.sigNote": "Signatur valfri, namn och foton krävs", "s14.sigHint": "Tryck eller signera här — Platskontakt: Erik Sandberg", "s14.photoLabel": "Leveransfoto", "s14.photoBtn": "Bifoga skickfoto", "s14.completedStops": "Avklarade idag", "s14.couldNotDeliver": "Kunde inte leverera", "s14.failReason": "Orsak om leverans ej kan utföras", "s14.reasonGate": "Grind låst / ingen åtkomst", "s14.reasonNoOne": "Ingen mottagare på plats", "s14.reasonUnsafe": "Blockerad infart eller osäker mark", "s14.reasonAddress": "Fel arbetsplatsadress", "s15.title": "Ut- & inlämningsbesiktning", "s15.sub": "Registrera drifttimmar, bränslenivå, checklista och skickfoton för NV-EX-0012 (Bokning B-2027-000118).", "s15.modeOut": "Utlämning (2027-01-12)", "s15.modeIn": "Inlämning (2027-01-16)", "s15.meterHours": "Drifttimmar (h)", "s15.fuelLevel": "Bränslenivå (%)", "s15.checklist": "Skickchecklista", "s15.chkHydraulics": "Hydraulik & slangar täta", "s15.chkTracks": "Band / underrede utan skador", "s15.chkBucket": "Skopskär & tänder oskadade (flaggad vid inlämning)", "s15.chkClean": "Rengjord enligt standard (ingen kraftig lera)", "s15.photos": "Skickfoton", "s16.title": "Skaderapporter & bedömning", "s16.sub": "Jämför utlämnings- och inlämningsfoton och granska skadeagentens bedömning.", "s16.compareTitle": "Fotojämförelse — NV-EX-0012", "s16.checkoutPhoto": "Utlämning · 2027-01-12 · 1 248 h · 100 % bränsle", "s16.checkinPhoto": "Inlämning · 2027-01-16 · 1 286 h · 30 % bränsle", "s16.triageTitle": "Bedömning från skadeagenten", "s16.severity": "Allvarlighetsgrad: Mindre skada (buckla på skopskär ~8 cm)", "s16.chargeEst": "Föreslagen skadeavgift: 2 850 kr · Tankning (28 l × 22,50 kr + 250 kr avgift): 880 kr", "s16.waiverCheck": "Skadereducering på B-2027-000118: Ej vald.", "s17.title": "Underhållstavla", "s17.sub": "Serviceintervall, pågående arbetsordrar och stillestånd på Depot Göteborg.", "s17.dueTitle": "Service förfallen & kommande", "s17.overdueNote": "NV-EX-0007 (Minigrävare 1,8 t) har passerat 500 h-service med 15 drifttimmar.", "s17.woTitle": "Arbetsordrar", "s17.colWo": "Arbetsorder", "s17.colReason": "Orsak", "s17.colSlot": "Stilleståndstid", "s18.title": "Depåchefens godkännandekö", "s18.sub": "Varje bindande åtgärd föreslagen av en agent eller över personalens beloppsgräns väntar här.", "s18.filterAll": "Alla väntande (5)", "s18.filterDamage": "Skadeavgifter", "s18.filterCredit": "Kreditundantag", "s18.filterDiscount": "Rabatter >10 %", "s18.filterGround": "Servicespärr", "s18.filterInvoice": "Fakturor", "s19.title": "Kundkonton & kreditgränser", "s19.sub": "Övervaka exponering, prisavtal och betalningsvillkor för alla kundorganisationer.", "s19.colOrg": "Kundföretag & org.nr", "s19.colAgreement": "Prisavtal", "s19.colLimit": "Kreditgräns", "s19.colExposure": "Exponering", "s19.colTerms": "Villkor", "s20.title": "Fakturor att utfärda & granskningslogg", "s20.sub": "Godkänn och utfärda fakturautkast samt granska varje statusändring med ThunderID client_id och spårnings-ID.", "s20.invoicesTitle": "Fakturautkast klara att utfärda", "s20.auditTitle": "Granskningslogg (filtrerbar per agent)", "s20.filterAgent": "Filtrera per aktör / agent", "s20.allActors": "Alla aktörer & agenter", "s20.colTimestamp": "Tid (CET)", "s20.colActor": "Aktör / Agent client_id", "s20.colAction": "Åtgärd & objekt", "s20.colTrace": "Spårnings-ID", "s20.colOutcome": "Utfall", "s21.title": "Logga in med ThunderID", "s21.signInTo": "Logga in på", "s21.tagline": "Rätt maskin, rätt tid, rätt plats.", "s21.orgPreview": "Förhandsvisa organisationsprofil", "s21.emailLabel": "Jobbmejl", "s21.passLabel": "Lösenord", "s21.signInBtn": "Logga in", "s21.demoQuick": "Snabbval för demokonton", "s21.footer": "Skyddad av Choreo Labs ThunderID · Lokal demomiljö", "s22.title": "Mailpit — Lokala godkännandemejl", "s22.sub": "Alla portalaviseringar och godkännandemejl hamnar lokalt i Mailpit (ingen extern e-post skickas).", "s22.inboxTitle": "Inkorg (3 meddelanden)", "s22.from": "Från", "s22.to": "Till", "s22.subject": "Ämne", "d.33594af5": "Kategori: Grävmaskiner · Vald depå: Depot Göteborg (Ringön)", "d.9c1ccf9e": "Ert företagsavtal (Byggpartner Väst AB) ger 8 % rabatt på standardhyra.", "d.d14dba69": "Väntar på bekräftelse från Depot Göteborg.", "d.34e36c63": "Tillval", "d.43e93c2a": "Säkerhetspaket (hjälm, väst, koner)", "d.be8e8350": "Skadereducering (8 %)", "d.6261069c": "Transport Zon 2 (leverans + retur)", "d.2b2a0d99": "Avtalsrabatt (8 %)", "d.d9489865": "Totalt exkl. moms", "d.d7847299": "avtal", "d.d08f3cf7": "Transport Zon 1 (leverans + retur)", "d.b347445a": "Tankning (28 l × 22,50 kr + 250 kr avgift)", "d.44175e17": "Godkänd skadeavgift — skopskär (justerad av depåchef)", "d.d1926e56": "Fråga från Erik Sandberg:", "d.69f75139": "lediga", "d.3e19fd12": "ledig", "d.b8c89789": "Transport Zon 2 (Mölndal, leverans + retur)", "d.6fee6f7a": "Assistenten skapar endast FÖRFRÅGAN — Nordviks diskpersonal bekräftar.", "d.497f15c7": "Jag kontrollerade Depot Göteborg för 2027-01-18 – 2027-01-22 (5 dagar, veckopris):", "d.84b789c4": "Leverans Zon 2 Mölndal", "d.e797fdad": "Bokningsassistent", "d.1db48896": "leveranser", "d.047ca892": "disk", "d.07844ec0": "skada flaggad", "d.21407404": "kreditkontroll väntar", "d.9272003f": "skickad", "d.b9f873c5": "Leverans", "d.606c5d04": "Hämta på depå", "d.2d383c6d": "Skicka offert Q-2027-0042 till Byggpartner Väst AB", "d.c8bacb08": "Skicka offert Q-2027-0042 (11 547 kr exkl. moms) med tiltskopa, säkerhetspaket och 8 % skadereducering till Anna Lindberg.", "d.b9f2601b": "Kunden begärde Minigrävare 1,8 t + Saxlift 8 m för Skola Mölndal etapp 2; tillvalen matchar tidigare markprojekt.", "d.2ca2e7c4": "Offert Q-2027-0042 i UTKAST (ej synlig för kund).", "d.8261286f": "Markera SKICKAD, visa i kundportalen och skicka Mailpit-mejl till anna@byggpartner.example.", "d.1ff772b2": "Disk & Sälj (Johan Berg)", "d.90558773": "Merförsäljning", "d.7394f1f0": "Säkerhetspaket", "d.841117a1": "Transport Zon 2", "d.6d2ea994": "Avtalsrabatt", "d.19c5254c": "använd på 3 av 4 tidigare grävjobb", "d.21f1aa57": "krav på skolområde", "d.bdf0b68e": "Skadereducering 8 %", "d.d87a6997": "undviker oväntade skadeavgifter", "d.d436c96b": "Mån 18 jan", "d.89837511": "Tis 19 jan", "d.b7a1b078": "Ons 20 jan", "d.a4b7b543": "Tor 21 jan", "d.b2805b8e": "Fre 22 jan", "d.6268b35d": "Offertutkast klart", "d.3e7bba8a": "Jag lade till Tiltskopa, Säkerhetspaket och 8 % Skadereducering baserat på Byggpartner Väst AB:s historik. Manuell rabatt 0 % (inom diskbehörighet).", "d.922cd793": "Offert- & Merförsäljningsagent", "d.846e733c": "Skicka ut morgondagens 2 rutter (7 transportuppdrag)", "d.202de441": "Skicka ut Rutt A (Karim Haddad, 4 stopp) och Rutt B (Mikael Holm, 3 stopp) för 2027-01-18.", "d.48f6e3f3": "Alla kundernas tidsfönster hålls; total körsträcka minskad med 18 km jämfört med ogrupperad ordning.", "d.deeb63d6": "7 uppdrag i status PLANERAD; chaufförerna ser inte morgondagens stopp ännu.", "d.4283befe": "Flytta alla 7 uppdrag till UTSKICKAD och publicera stopplistor till Chaufför idag.", "d.a338c5dd": "Depåansvarig (Depot Göteborg)", "d.34ca6da1": "Roll att bekräfta", "d.c2636294": "Skickad till depåansvarig · Väntar på godkännande", "d.5e37b00e": "Visa i godkännandekön", "d.4ccd296c": "Leverera", "d.0ded0809": "Hämta retur", "d.b69e6561": "STOPP #1 · NÄSTA", "d.15386a85": "STOPP #2 · KOMMANDE", "d.1a1a4f1e": "Lastning på depå klar (Ringön)", "d.55c8d3d8": "Ruttförslag klart", "d.83da43e8": "Grupperade 7 Göteborgsuppdrag på 2 lastbilar med hänsyn till morgonfönster i Mölndal och Askim. Kräver depåansvarigs godkännande.", "d.198b521a": "Logistikplanerare", "d.279b4157": "Utlämning: 1 248 h (+38 h använt, inom 40 h gräns)", "d.f39f0b1f": "Utlämning: 100 % → saknas ca 28 l diesel", "d.e9a6e092": "Öppna skadebedömning", "d.cb847339": "Föreslå skade- och tankningsavgift på B-2027-000118 (NV-EX-0012)", "d.4ac678bf": "Debitera Byggpartner Väst AB 2 850 kr för skopskär + 880 kr tankning, och öppna arbetsorder WO-2027-0084.", "d.21bbd307": "Inlämningsfoto visar ca 8 cm buckla på skopskär som saknades vid utlämning; bränsle 100 % → 30 %; ingen skadereducering.", "d.b283784e": "Skaderapport DR-2027-0019 i BEDÖMD; fakturautkast INV-2027-0318 har bara hyra + transport.", "d.29f13566": "Lägg till skade- och tankningsrader på utkast INV-2027-0318 (kan ändras av depåchef) och boka reparation.", "d.c2dfbaac": "Depåchef (Peter Åkesson)", "d.76ffa4a3": "Skickad till depåchef · Väntar på godkännande", "d.db0146f8": "DR-2027-0019 · Avgift föreslagen", "d.2373be8e": "Spärra NV-EX-0007 på service för förfallen 500 h-service", "d.4fa58ed2": "Sätt NV-EX-0007 till PÅ SERVICE tills 500 h-servicen är klar och spärra nya bokningar (arbetsorder WO-2027-0085, tis 19 jan).", "d.d4dce4e6": "Enheten har nått 515 drifttimmar (15 h över planerat 500 h-serviceintervall).", "d.62edbfe8": "NV-EX-0007 status: LEDIG (kan bokas av disken).", "d.d076ced4": "Status: PÅ SERVICE tills WO-2027-0085 är klar; nya bokningar spärrade; stillestånd 2027-01-19 – 2027-01-20.", "d.a4df2248": "Reparation skopskär (DR-2027-0019)", "d.a4ce770a": "500 h-service (+15 h förfallen)", "d.14763205": "Byte hydrauliktätning", "d.0ca5065e": "Bedömningssammanfattning (2 ärenden)", "d.d2d338f6": "buckla på skopskär + 28 l bränsle saknas → avgiftsförslag skickat till depåchef.", "d.62038510": "515 h / 500 h service förfallen → servicespärrförslag skapat.", "d.1c86d4c6": "Skade- & Underhållsagent", "d.5b98f11f": "Skade- & tankningsavgift — B-2027-000118 (Byggpartner Väst AB)", "d.5da62388": "Lägg till 2 850 kr reparation av skopskär + 880 kr tankning på fakturautkast INV-2027-0318.", "d.e4d8d17d": "Inlämningsfoto visar ny ca 8 cm buckla; bränsle 30 %; ingen skadereducering.", "d.8c6ad600": "Fakturautkast INV-2027-0318: 6 084 kr exkl. moms.", "d.aecd5907": "Efter ändring (2 500 kr skada + 880 kr bränsle): 9 464 kr exkl. moms, 2 366 kr moms, 11 830 kr totalt.", "d.d2ccd709": "Kreditundantag — B-2027-000125 (Sjöbris Bygg AB)", "d.ccd22b17": "Tillåt bekräftelse av bokning B-2027-000125 (24 500 kr) trots att kreditgränsen överskrids med 12 500 kr.", "d.fa8a7ab1": "Kunden har 188 000 kr i öppen exponering mot 200 000 kr gräns; betalar i tid.", "d.7fb9bcc2": "Bokning B-2027-000125 hålls som RESERVERAD (48 h).", "d.d5a7def0": "Bekräfta bokning och skapa avtal med 12 500 kr tillfälligt undantag.", "d.3bae63e3": "Manuell rabatt 14 % — Offert Q-2027-0045 (Lindqvist Mark AB)", "d.614b3974": "Godkänn 14 % manuell rabatt på 3-veckorsoffert för Grävmaskin 8 t (över 10 %-gränsen).", "d.8133ea2b": "Flerveckors vinterprojekt; kunden bad om volymrabatt.", "d.0b41f34f": "Offert Q-2027-0045 spärrad i UTKAST (rabatt > 10 %).", "d.b652e94e": "Lås upp och låt disken skicka Q-2027-0045.", "d.1e06c83c": "Servicespärr — NV-EX-0007 (Minigrävare 1,8 t)", "d.83effc4e": "Sätt NV-EX-0007 till PÅ SERVICE tills 500 h-servicen är klar och spärra nya bokningar.", "d.16d16f78": "15 drifttimmar över planerat 500 h-serviceintervall.", "d.8ceb2c23": "NV-EX-0007 status: LEDIG.", "d.ab45c232": "NV-EX-0007 status: PÅ SERVICE + arbetsorder WO-2027-0085 (nya bokningar spärrade).", "d.36ebd069": "Utfärda faktura INV-2027-0318 (Byggpartner Väst AB)", "d.bc8899ff": "Utfärda slutfaktura INV-2027-0318 (11 830 kr inkl. 25 % moms) för Kv. Älven 4 / CC-410 Mark.", "d.de0bf0fd": "Hyran avslutad och skade-/bränslerader kontrollerade.", "d.1e88f142": "INV-2027-0318 status: UTKAST.", "d.84cbc214": "Status: UTFÄRDAD, synlig i kundportalen, mejl skickat till Mailpit.", "d.b87d9e2f": "Styrning & Spårkontroll", "d.65d2b323": "Alla 4 Choreo Labs-agenter autentiserar med egna ThunderID client_id-token. Den nekade 403-raden visar att agent-booking-assistant inte kan bekräfta bokningar.", "d.3d516bc7": "Styrning & Godkännanden", "d.21fda043": "Temad ThunderID-inloggning med Nordvik Maskinuthyrning-profil och organisationskontext.", "d.98a00579": "[Godkännande krävs] Skadeavgift B-2027-000118", "d.84c526f9": "Offert Q-2027-0042 från Nordvik Maskinuthyrning", "d.f475f51f": "[Godkännande krävs] Kreditundantag — Sjöbris Bygg AB", "d.1b376c85": "[Godkännande krävs] Skade- & tankningsavgift på B-2027-000118 (NV-EX-0012)", "d.57407052": "agent-damage-triage har föreslagit 2 850 kr skadeavgift (skopskär) och 880 kr tankning för Byggpartner Väst AB (Bokning B-2027-000118). Granska fotona och godkänn, ändra eller avvisa i portalen.", "d.6c9ed551": "Offert Q-2027-0042 — Skola Mölndal etapp 2", "d.f78f9b8d": "Er offert för Minigrävare 1,8 t och Saxlift 8 m (11 547 kr exkl. moms) är klar att granska i kundportalen.", "d.7fd5987f": "Bokning B-2027-000125 ger Sjöbris Bygg AB 212 500 kr mot kreditgränsen 200 000 kr. Bokningen hålls i RESERVERAD tills du beslutar.", "d.9ccf64de": "Använd organisationsväxlaren på vy 21 för ThunderID-profilen, eller granska lokala godkännandemejl i Mailpit på vy 22.", "d.3129f541": "Demoguide", "d.7d010443": ""}};</script>
+  <script>/* Nordvik Maskinuthyrning — Shared Wireframe Runtime (i18n, hash routing, approvals, preview states) */
+(function () {
+  const I18N = window.NORDVIK_I18N || { en: {}, sv: {} };
+
+  function getInitialLang() {
+    try {
+      const p = new URLSearchParams(window.location.search).get("lang");
+      if (p === "sv" || p === "en") {
+        localStorage.setItem("nordvik_lang", p);
+        return p;
+      }
+      const saved = localStorage.getItem("nordvik_lang");
+      if (saved === "sv" || saved === "en") return saved;
+    } catch (_) {}
+    return "en";
+  }
+
+  let currentLang = getInitialLang();
+
+  function t(key) {
+    const dict = I18N[currentLang] || I18N.en || {};
+    if (Object.prototype.hasOwnProperty.call(dict, key)) return dict[key];
+    if (I18N.en && Object.prototype.hasOwnProperty.call(I18N.en, key)) return I18N.en[key];
+    return key;
+  }
+
+  function applyLang(lang) {
+    currentLang = lang === "sv" ? "sv" : "en";
+    document.documentElement.lang = currentLang;
+    try { localStorage.setItem("nordvik_lang", currentLang); } catch (_) {}
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (key) el.textContent = t(key);
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-placeholder");
+      if (key) el.setAttribute("placeholder", t(key));
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-aria");
+      if (key) el.setAttribute("aria-label", t(key));
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-title");
+      if (key) el.setAttribute("title", t(key));
+    });
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.setAttribute("aria-pressed", btn.dataset.lang === currentLang ? "true" : "false");
+    });
+  }
+
+  function showToast(msgKeyOrText) {
+    const toast = document.getElementById("nordvik-toast");
+    if (!toast) return;
+    toast.textContent = t(msgKeyOrText);
+    toast.classList.add("show");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.remove("show"), 3200);
+  }
+
+  function route() {
+    const screens = Array.from(document.querySelectorAll(".screen"));
+    if (!screens.length) return;
+    const rawHash = (window.location.hash || "").replace(/^#/, "");
+    let target = screens.find((s) => s.id === rawHash);
+    if (!target) target = screens[0];
+
+    screens.forEach((s) => {
+      const isActive = s === target;
+      s.classList.toggle("active", isActive);
+      s.setAttribute("aria-hidden", isActive ? "false" : "true");
+    });
+
+    document.querySelectorAll(".nav-link[data-screen]").forEach((link) => {
+      const active = link.dataset.screen === target.id;
+      link.classList.toggle("active", active);
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+
+    // If booking-assistant screen is opened, ensure agent panel is visible on desktop
+    const shell = document.querySelector(".app-shell");
+    if (shell && target.id === "booking-assistant") {
+      shell.classList.remove("agent-collapsed");
+      const btn = document.getElementById("toggle-agent-btn");
+      if (btn) { btn.setAttribute("aria-expanded", "true"); btn.classList.add("active"); }
+    } else if (shell && target.id === "driver-today") {
+      shell.classList.add("agent-collapsed");
+      const btn = document.getElementById("toggle-agent-btn");
+      if (btn) { btn.setAttribute("aria-expanded", "false"); btn.classList.remove("active"); }
+    }
+
+    // Close mobile nav drawer on route change
+    const nav = document.getElementById("sidenav");
+    if (nav) nav.classList.remove("open");
+
+    window.scrollTo(0, 0);
+  }
+
+  function wireInteractions() {
+    // Language switch
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
+
+    // Agent panel toggle
+    const agentBtn = document.getElementById("toggle-agent-btn");
+    const shell = document.querySelector(".app-shell");
+    if (agentBtn && shell) {
+      agentBtn.addEventListener("click", () => {
+        const collapsed = shell.classList.toggle("agent-collapsed");
+        agentBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        agentBtn.classList.toggle("active", !collapsed);
+      });
+    }
+    const closeAgentBtn = document.getElementById("close-agent-btn");
+    if (closeAgentBtn && shell) {
+      closeAgentBtn.addEventListener("click", () => {
+        shell.classList.add("agent-collapsed");
+        if (agentBtn) {
+          agentBtn.setAttribute("aria-expanded", "false");
+          agentBtn.classList.remove("active");
+        }
+      });
+    }
+
+    // Mobile nav toggle
+    const menuBtn = document.getElementById("menu-toggle-btn");
+    const sidenav = document.getElementById("sidenav");
+    if (menuBtn && sidenav) {
+      menuBtn.addEventListener("click", () => {
+        const open = sidenav.classList.toggle("open");
+        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    }
+
+    // Preview states bar
+    document.querySelectorAll(".state-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const state = btn.dataset.state;
+        document.querySelectorAll(".state-btn").forEach((b) => {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        document.querySelectorAll(".state-banner").forEach((b) => {
+          b.classList.toggle("visible", b.dataset.stateBanner === state);
+        });
+      });
+    });
+
+    // Category filter pills (catalog)
+    document.querySelectorAll(".cat-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const cat = pill.dataset.cat;
+        document.querySelectorAll(".cat-pill").forEach((p) => {
+          const on = p === pill;
+          p.classList.toggle("active", on);
+          p.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        document.querySelectorAll(".machine-card[data-cat]").forEach((card) => {
+          card.style.display = (cat === "all" || card.dataset.cat === cat) ? "" : "none";
+        });
+      });
+    });
+
+    // Approval card actions (Approve / Edit / Reject)
+    document.querySelectorAll("[data-approval-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.approvalAction;
+        const card = btn.closest(".approval-card");
+        if (!card) return;
+        const badge = card.querySelector("[data-approval-status]");
+        if (action === "approve") {
+          card.classList.remove("rejected");
+          card.classList.add("approved");
+          if (badge) {
+            badge.className = "chip chip-green";
+            badge.setAttribute("data-i18n", "status.approved");
+            badge.textContent = t("status.approved");
+          }
+          showToast("toast.approved");
+        } else if (action === "reject") {
+          card.classList.remove("approved");
+          card.classList.add("rejected");
+          if (badge) {
+            badge.className = "chip chip-red";
+            badge.setAttribute("data-i18n", "status.rejected");
+            badge.textContent = t("status.rejected");
+          }
+          showToast("toast.rejected");
+        } else if (action === "edit") {
+          showToast("toast.edited");
+        }
+      });
+    });
+
+    // Generic demo action buttons with data-toast
+    document.querySelectorAll("[data-toast]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        if (btn.tagName === "BUTTON" && btn.type === "submit") e.preventDefault();
+        showToast(btn.dataset.toast);
+      });
+    });
+
+    // Sign-in org switcher (Screen 21)
+    document.querySelectorAll("[data-org-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-org-choice]").forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+        const orgSpan = document.getElementById("signin-org-name");
+        const email = document.getElementById("signin-email");
+        if (orgSpan) orgSpan.textContent = btn.dataset.orgName || "";
+        if (email && btn.dataset.orgEmail) email.value = btn.dataset.orgEmail;
+      });
+    });
+
+    // Mailpit email selector (Screen 22)
+    document.querySelectorAll("[data-mail-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.mailId;
+        document.querySelectorAll("[data-mail-id]").forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+        document.querySelectorAll("[data-mail-body]").forEach((panel) => {
+          panel.style.display = panel.dataset.mailBody === id ? "block" : "none";
+        });
+      });
+    });
+
+    // Agent chat demo submit
+    const chatForm = document.getElementById("agent-chat-form");
+    if (chatForm) {
+      chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = chatForm.querySelector("input");
+        if (input) input.value = "";
+        showToast("toast.agentDemo");
+      });
+    }
+  }
+
+  window.addEventListener("hashchange", route);
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".table-wrap").forEach((tw) => { if (!tw.hasAttribute("tabindex")) tw.setAttribute("tabindex", "0"); });
+    wireInteractions();
+    applyLang(currentLang);
+    route();
+  });
+})();
+</script>
+</body>
+</html>

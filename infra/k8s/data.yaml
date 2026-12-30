@@ -1,0 +1,77 @@
+# Business database, and Mailpit, which catches every e-mail.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: postgres-data, namespace: rental-data }
+spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 1Gi } } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres, namespace: rental-data }
+spec: { selector: { app: postgres }, ports: [{ port: 5432 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: postgres, namespace: rental-data }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata: { labels: { app: postgres } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - { name: POSTGRES_USER, value: rental }
+            - { name: POSTGRES_DB, value: rental }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pg }
+            - { name: POSTGRES_PASSWORD, valueFrom: { secretKeyRef: { name: rental-secrets, key: postgres } } }
+          ports: [{ containerPort: 5432 }]
+          readinessProbe: { exec: { command: [pg_isready, -U, rental, -h, 127.0.0.1] }, periodSeconds: 3 }
+          resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { memory: 320Mi } }
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+      volumes: [{ name: data, persistentVolumeClaim: { claimName: postgres-data } }]
+---
+# Only rental-core and the seed job talk to the database.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: postgres-only-core, namespace: rental-data }
+spec:
+  podSelector: { matchLabels: { app: postgres } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: rental-core } }
+        - podSelector: { matchLabels: { app: seed } }
+      ports: [{ port: 5432 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mailpit, namespace: rental-support }
+spec: { selector: { app: mailpit }, ports: [{ port: 8025 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: mailpit, namespace: rental-support }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: mailpit } }
+  template:
+    metadata: { labels: { app: mailpit } }
+    spec:
+      containers:
+        - name: mailpit
+          image: axllent/mailpit:v1.27
+          env: [{ name: MP_MAX_MESSAGES, value: "300" }]
+          ports: [{ containerPort: 8025 }]
+          readinessProbe: { httpGet: { path: /readyz, port: 8025 }, periodSeconds: 3 }
+          resources: { requests: { cpu: 10m, memory: 24Mi }, limits: { memory: 96Mi } }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: { name: mailpit, namespace: rental-support }
+spec:
+  parentRefs: [{ group: gateway.networking.k8s.io, kind: Gateway, name: gateway-default, namespace: openchoreo-control-plane }]
+  hostnames: [mail.nordvik.localhost]
+  rules: [{ matches: [{ path: { type: PathPrefix, value: / } }], backendRefs: [{ name: mailpit, port: 8025 }] }]

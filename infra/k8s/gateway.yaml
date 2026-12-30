@@ -1,0 +1,95 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: gateway-data, namespace: rental-gateway }
+spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 256Mi } } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: gateway-controller, namespace: rental-gateway }
+spec: { selector: { app: gateway-controller }, ports: [{ name: rest, port: 9090 }, { name: router-xds, port: 18000 }, { name: policy-xds, port: 18001 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: gateway-controller, namespace: rental-gateway }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: gateway-controller } }
+  template:
+    metadata: { labels: { app: gateway-controller } }
+    spec:
+      securityContext: { fsGroup: 10001 }
+      initContainers:
+        - name: copy-certificates
+          image: "{{CL_GATEWAY_CONTROLLER_IMAGE}}"
+          command: [sh, -c, "cp /seed/tls.crt /app/certificates/default-listener.crt"]
+          volumeMounts: [{ name: tls, mountPath: /seed, readOnly: true }, { name: certificates, mountPath: /app/certificates }]
+      containers:
+        - name: gateway-controller
+          image: "{{CL_GATEWAY_CONTROLLER_IMAGE}}"
+          args: ["-config", "/etc/gateway-controller/config.toml"]
+          env: [{ name: GATEWAY_ADMIN_PASSWORD, valueFrom: { secretKeyRef: { name: gateway-secrets, key: admin } } }]
+          ports: [{ containerPort: 9090 }]
+          readinessProbe: { tcpSocket: { port: 9090 }, periodSeconds: 2 }
+          resources: { requests: { cpu: 10m, memory: 48Mi }, limits: { memory: 160Mi } }
+          volumeMounts:
+            - { name: data, mountPath: /app/data }
+            - { name: config, mountPath: /etc/gateway-controller/config.toml, subPath: config.toml }
+            - { name: certificates, mountPath: /app/certificates }
+            - { name: listener, mountPath: /app/listener-certs, readOnly: true }
+            - { name: aes, mountPath: /app/data/aesgcm-keys/default-aesgcm256-v1.bin, subPath: default-aesgcm256-v1.bin, readOnly: true }
+      volumes:
+        - { name: data, persistentVolumeClaim: { claimName: gateway-data } }
+        - { name: config, configMap: { name: gateway-config } }
+        - { name: certificates, emptyDir: {} }
+        - { name: tls, secret: { secretName: gateway-tls } }
+        - { name: listener, secret: { secretName: gateway-tls, items: [{ key: tls.crt, path: default-listener.crt }, { key: tls.key, path: default-listener.key }] } }
+        - { name: aes, secret: { secretName: gateway-aes } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: gateway-runtime, namespace: rental-gateway }
+spec: { selector: { app: gateway-runtime }, ports: [{ name: http, port: 8080 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: gateway-runtime, namespace: rental-gateway }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: gateway-runtime } }
+  template:
+    metadata: { labels: { app: gateway-runtime } }
+    spec:
+      containers:
+        - name: gateway-runtime
+          image: "{{CL_GATEWAY_RUNTIME_IMAGE}}"
+          args: ["--pol.config", "/etc/policy-engine/config.toml"]
+          env: [{ name: GATEWAY_CONTROLLER_HOST, value: gateway-controller }]
+          ports: [{ containerPort: 8080 }]
+          readinessProbe: { tcpSocket: { port: 8080 }, periodSeconds: 2 }
+          resources: { requests: { cpu: 25m, memory: 96Mi }, limits: { memory: 384Mi } }
+          volumeMounts: [{ name: config, mountPath: /etc/policy-engine/config.toml, subPath: config.toml }]
+      volumes: [{ name: config, configMap: { name: gateway-config } }]
+---
+# The agents' tools, for scripts and MCP clients. Every call needs a token that names a person and an agent.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: { name: rental-mcp, namespace: rental-gateway }
+spec:
+  parentRefs: [{ group: gateway.networking.k8s.io, kind: Gateway, name: gateway-default, namespace: openchoreo-control-plane }]
+  hostnames: [api.nordvik.localhost]
+  rules:
+    - matches: [{ path: { type: PathPrefix, value: /rental-mcp } }]
+      backendRefs: [{ name: gateway-runtime, port: 8080 }]
+---
+# api.nordvik.localhost for scripts and API clients. The portal has the same API under its own address, so the browser needs no CORS.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: { name: rental-api, namespace: rental-gateway }
+spec:
+  parentRefs: [{ group: gateway.networking.k8s.io, kind: Gateway, name: gateway-default, namespace: openchoreo-control-plane }]
+  hostnames: [api.nordvik.localhost, portal.nordvik.localhost]
+  rules:
+    - matches: [{ path: { type: PathPrefix, value: /rental/v1 } }]
+      timeouts: { request: 180s }
+      backendRefs: [{ name: gateway-runtime, port: 8080 }]

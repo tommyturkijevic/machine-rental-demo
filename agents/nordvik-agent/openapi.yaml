@@ -1,0 +1,13 @@
+openapi: 3.0.3
+info: {title: Nordvik agent, version: 1.0.0}
+paths:
+  /health:
+    get: {responses: {"200": {description: ok}}}
+  /chat:
+    post:
+      requestBody: {content: {application/json: {schema: {type: object, required: [message, sessionId], properties: {message: {type: string}, sessionId: {type: string}, lang: {type: string}, about: {type: string}}}}}}
+      responses: {"201": {description: reply, content: {application/json: {schema: {type: object, properties: {reply: {type: string}}}}}}}
+  /probe:
+    post:
+      requestBody: {content: {application/json: {schema: {type: object, required: [bookingId], properties: {bookingId: {type: string}}}}}}
+      responses: {"201": {description: what the rental API answered, content: {application/json: {schema: {type: object, properties: {status: {type: integer}}}}}}}

@@ -1,0 +1,93 @@
+# rental-core's REST API. The gateway checks the ThunderID token, passes agent, person and organisation on as headers, and limits the rate.
+apiVersion: {{CL_GATEWAY_API_GROUP}}
+kind: RestApi
+metadata: { name: rental-api }
+spec:
+  displayName: Nordvik rental API
+  version: v1.0
+  context: /rental/v1
+  resilience: { timeout: 175s }
+  upstream: { main: { url: http://rental-core.rental-core.svc.cluster.local:9096/rental/v1 } }
+  policies:
+    - name: jwt-auth
+      version: v1
+      params:
+        issuers: [thunderid]
+        audiences: [http://api.nordvik.localhost/rental]
+        forwardedTokenHeader: Authorization
+        claimMappings: { client_id: X-Agent-Id, sub: X-Subject, ouId: X-Org-Id }
+    - name: basic-ratelimit
+      version: v1
+      params: { limits: [{ requests: 3000, duration: 1m }] }
+  operations:
+    - { method: GET, path: "/me" }
+    - { method: GET, path: "/dashboard" }
+    - { method: GET, path: "/categories" }
+    - { method: GET, path: "/models" }
+    - { method: GET, path: "/models/{id}" }
+    - { method: GET, path: "/units" }
+    - { method: GET, path: "/units/{id}" }
+    - { method: GET, path: "/availability" }
+    - { method: GET, path: "/availability/alternatives" }
+    - { method: GET, path: "/availability/calendar" }
+    - { method: POST, path: "/price-estimate" }
+    - { method: GET, path: "/quotes" }
+    - { method: GET, path: "/quotes/{id}" }
+    - { method: POST, path: "/quotes" }
+    - { method: PATCH, path: "/quotes/{id}" }
+    - { method: POST, path: "/quotes/{id}/send" }
+    - { method: POST, path: "/quotes/{id}/accept" }
+    - { method: POST, path: "/quotes/{id}/decline" }
+    - { method: GET, path: "/bookings" }
+    - { method: POST, path: "/bookings" }
+    - { method: GET, path: "/bookings/{id}" }
+    - { method: GET, path: "/bookings/{id}/timeline" }
+    - { method: POST, path: "/bookings/{id}/submit" }
+    - { method: POST, path: "/bookings/{id}/reserve" }
+    - { method: POST, path: "/bookings/{id}/confirm" }
+    - { method: POST, path: "/bookings/{id}/extend" }
+    - { method: POST, path: "/bookings/{id}/cancel" }
+    - { method: POST, path: "/contracts/{id}/accept" }
+    - { method: GET, path: "/transport-jobs" }
+    - { method: GET, path: "/fleet" }
+    - { method: GET, path: "/routes" }
+    - { method: POST, path: "/routes" }
+    - { method: GET, path: "/routes/{id}" }
+    - { method: PATCH, path: "/routes/{id}" }
+    - { method: POST, path: "/routes/{id}/dispatch" }
+    - { method: GET, path: "/driver/today" }
+    - { method: POST, path: "/transport-jobs/{id}/complete" }
+    - { method: POST, path: "/inspections" }
+    - { method: GET, path: "/inspections/{id}" }
+    - { method: POST, path: "/inspections/{id}/photos" }
+    - { method: GET, path: "/photos/{id}" }
+    - { method: GET, path: "/damage-reports" }
+    - { method: GET, path: "/damage-reports/{id}" }
+    - { method: POST, path: "/damage-reports/{id}/assess" }
+    - { method: POST, path: "/damage-reports/{id}/propose" }
+    - { method: POST, path: "/damage-reports/{id}/decision" }
+    - { method: GET, path: "/work-orders" }
+    - { method: POST, path: "/work-orders" }
+    - { method: PATCH, path: "/work-orders/{id}" }
+    - { method: GET, path: "/maintenance/due" }
+    - { method: POST, path: "/units/{id}/ground" }
+    - { method: GET, path: "/invoices" }
+    - { method: GET, path: "/invoices/{id}" }
+    - { method: POST, path: "/invoices/{id}/issue" }
+    - { method: POST, path: "/invoices/{id}/credit-note" }
+    - { method: GET, path: "/customers" }
+    - { method: GET, path: "/customers/{id}" }
+    - { method: PATCH, path: "/customers/{id}/credit-limit" }
+    - { method: GET, path: "/customers/{id}/projects" }
+    - { method: POST, path: "/customers/{id}/projects" }
+    - { method: POST, path: "/customers/{id}/cost-centres" }
+    - { method: POST, path: "/customers/{id}/users" }
+    - { method: GET, path: "/approvals" }
+    - { method: GET, path: "/approvals/count" }
+    - { method: GET, path: "/approvals/{id}" }
+    - { method: POST, path: "/approvals/{id}/approve" }
+    - { method: POST, path: "/approvals/{id}/reject" }
+    - { method: GET, path: "/audit" }
+    - { method: GET, path: "/agents" }
+    - { method: POST, path: "/agents/{id}/chat" }
+    - { method: POST, path: "/agents/{id}/probe" }

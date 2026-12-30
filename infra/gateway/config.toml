@@ -1,0 +1,44 @@
+# Choreo Labs API Platform Gateway: stands alone, no control plane, no analytics.
+[analytics]
+enabled = false
+
+[router]
+gateway_host = "*"
+
+[router.access_logs]
+enabled = true
+
+[controller.server]
+gateway_id = "nordvik-gateway"
+
+[controller.storage]
+type = "sqlite"
+
+[controller.storage.sqlite]
+path = "./data/gateway.db"
+
+[controller.logging]
+level = "info"
+
+[policy_engine.logging]
+level = "info"
+
+[controller.policies]
+definitions_path = "./default-policies"
+
+[controller.auth.basic]
+enabled = true
+
+[[controller.auth.basic.users]]
+username = "admin"
+password = '{{ env "GATEWAY_ADMIN_PASSWORD" "" }}'
+password_hashed = false
+roles = ["admin"]
+
+# Tokens come from ThunderID. The issuer is the address the browser sees, the keys are read inside the cluster.
+[[policy_configurations.jwtauth_v1.keymanagers]]
+name = "thunderid"
+issuer = "http://id.nordvik.localhost:8080"
+
+[policy_configurations.jwtauth_v1.keymanagers.jwks.remote]
+uri = "http://thunderid-service.rental-identity.svc.cluster.local:8090/oauth2/jwks"

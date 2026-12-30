@@ -1,0 +1,17 @@
+apiVersion: batch/v1
+kind: Job
+metadata: { name: seed, namespace: rental-data }
+spec:
+  backoffLimit: 2
+  template:
+    metadata: { labels: { app: seed } }
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: seed
+          image: nordvik/seed:dev
+          imagePullPolicy: Never
+          env:
+            - { name: PGHOST, value: postgres }
+            - { name: PGPASSWORD, valueFrom: { secretKeyRef: { name: rental-secrets, key: postgres } } }
+            - { name: SEED, value: "{{SEED}}" }

@@ -1,0 +1,571 @@
+openapi: 3.1.0
+info:
+  title: Nordvik Maskinuthyrning portal API
+  version: 0.1.0
+  description: >
+    REST API served by the Ballerina service rental-core and exposed through the
+    Choreo Labs API Platform Gateway at https://api.nordvik.localhost:7443.
+    Every call carries a ThunderID access token. rental-core enforces organization,
+    depot and customer-company scope. The MCP tools exposed by rental-core on :9097
+    (proxied by the gateway) are listed in x-mcp-tools. Plan only; not built.
+servers:
+  - url: https://api.nordvik.localhost:7443/rental/v1
+security:
+  - thunderid: []
+tags:
+  - { name: catalog }
+  - { name: availability }
+  - { name: quotes }
+  - { name: bookings }
+  - { name: contracts }
+  - { name: logistics }
+  - { name: inspections }
+  - { name: damage }
+  - { name: maintenance }
+  - { name: invoicing }
+  - { name: customers }
+  - { name: approvals }
+  - { name: audit }
+
+paths:
+  /categories:
+    get:
+      tags: [catalog]
+      summary: List machine categories
+      responses: { '200': { $ref: '#/components/responses/List' } }
+  /models:
+    get:
+      tags: [catalog]
+      summary: List machine models with rates, filter by category, depot and free text
+      parameters:
+        - { $ref: '#/components/parameters/Category' }
+        - { $ref: '#/components/parameters/Depot' }
+        - { name: q, in: query, schema: { type: string } }
+      responses: { '200': { $ref: '#/components/responses/List' } }
+  /models/{modelId}:
+    get:
+      tags: [catalog]
+      summary: Model details, specs, rates, add-ons, certificate needs
+      parameters: [ { $ref: '#/components/parameters/ModelId' } ]
+      responses: { '200': { $ref: '#/components/responses/Item' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /units:
+    get:
+      tags: [catalog]
+      summary: Staff only. Machine units with status, depot, meter hours
+      parameters:
+        - { $ref: '#/components/parameters/Depot' }
+        - { name: status, in: query, schema: { type: string } }
+      responses: { '200': { $ref: '#/components/responses/List' }, '403': { $ref: '#/components/responses/Forbidden' } }
+  /units/{unitId}:
+    get:
+      tags: [catalog]
+      summary: Staff only. Unit details, history, photos, service status
+      parameters: [ { name: unitId, in: path, required: true, schema: { type: string } } ]
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /availability:
+    get:
+      tags: [availability]
+      summary: Availability per model and depot for a period (customer sees counts, staff sees units)
+      parameters:
+        - { $ref: '#/components/parameters/ModelIdQuery' }
+        - { $ref: '#/components/parameters/Depot' }
+        - { $ref: '#/components/parameters/From' }
+        - { $ref: '#/components/parameters/To' }
+      responses: { '200': { $ref: '#/components/responses/List' } }
+  /availability/calendar:
+    get:
+      tags: [availability]
+      summary: Staff depot calendar of units against days
+      parameters:
+        - { $ref: '#/components/parameters/Depot' }
+        - { $ref: '#/components/parameters/From' }
+        - { $ref: '#/components/parameters/To' }
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /price-estimate:
+    post:
+      tags: [availability]
+      summary: Price a rental (days/weeks rule, transport, deposit, add-ons, agreement discount)
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+
+  /quotes:
+    get:
+      tags: [quotes]
+      summary: List quotes in scope
+      parameters: [ { $ref: '#/components/parameters/Status' } ]
+      responses: { '200': { $ref: '#/components/responses/List' } }
+    post:
+      tags: [quotes]
+      summary: Create a quote draft (staff)
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '201': { $ref: '#/components/responses/Item' } }
+  /quotes/{quoteId}:
+    get:
+      tags: [quotes]
+      summary: Quote details
+      parameters: [ { $ref: '#/components/parameters/QuoteId' } ]
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+    patch:
+      tags: [quotes]
+      summary: Edit a draft quote (staff)
+      parameters: [ { $ref: '#/components/parameters/QuoteId' } ]
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /quotes/{quoteId}/send:
+    post:
+      tags: [quotes]
+      summary: Send a quote. Human only; creates an approval if called from an agent proposal
+      parameters: [ { $ref: '#/components/parameters/QuoteId' } ]
+      responses: { '200': { $ref: '#/components/responses/Item' }, '202': { $ref: '#/components/responses/Approval' }, '403': { $ref: '#/components/responses/Forbidden' } }
+  /quotes/{quoteId}/accept:
+    post:
+      tags: [quotes]
+      summary: Customer accepts a quote; creates a booking request
+      parameters: [ { $ref: '#/components/parameters/QuoteId' } ]
+      responses: { '201': { $ref: '#/components/responses/Item' } }
+
+  /bookings:
+    get:
+      tags: [bookings]
+      summary: List bookings in scope (customer sees own company; depot staff own depot; parent all)
+      parameters:
+        - { $ref: '#/components/parameters/Status' }
+        - { $ref: '#/components/parameters/Depot' }
+        - { name: projectId, in: query, schema: { type: string } }
+      responses: { '200': { $ref: '#/components/responses/List' } }
+    post:
+      tags: [bookings]
+      summary: Create a booking request (customer or counter). Status REQUESTED
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '201': { $ref: '#/components/responses/Item' } }
+  /bookings/{bookingId}:
+    get:
+      tags: [bookings]
+      summary: Booking details with lines, transport, inspections, invoice status
+      parameters: [ { $ref: '#/components/parameters/BookingId' } ]
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /bookings/{bookingId}/reserve:
+    post:
+      tags: [bookings]
+      summary: Hold units for the booking (staff). Status RESERVED
+      parameters: [ { $ref: '#/components/parameters/BookingId' } ]
+      responses: { '200': { $ref: '#/components/responses/Item' }, '409': { $ref: '#/components/responses/Conflict' } }
+  /bookings/{bookingId}/confirm:
+    post:
+      tags: [bookings]
+      summary: Confirm booking and create contract. Human only; credit limit checked
+      parameters: [ { $ref: '#/components/parameters/BookingId' } ]
+      responses: { '200': { $ref: '#/components/responses/Item' }, '202': { $ref: '#/components/responses/Approval' }, '403': { $ref: '#/components/responses/Forbidden' } }
+  /bookings/{bookingId}/extend:
+    post:
+      tags: [bookings]
+      summary: Request or apply a rental extension if units stay free
+      parameters: [ { $ref: '#/components/parameters/BookingId' } ]
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '200': { $ref: '#/components/responses/Item' }, '409': { $ref: '#/components/responses/Conflict' } }
+  /bookings/{bookingId}/cancel:
+    post:
+      tags: [bookings]
+      summary: Cancel before ON_RENT
+      parameters: [ { $ref: '#/components/parameters/BookingId' } ]
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /bookings/{bookingId}/timeline:
+    get:
+      tags: [bookings]
+      summary: Status timeline for the booking detail page
+      parameters: [ { $ref: '#/components/parameters/BookingId' } ]
+      responses: { '200': { $ref: '#/components/responses/List' } }
+  /contracts/{contractId}:
+    get:
+      tags: [contracts]
+      summary: Contract details and terms
+      parameters: [ { name: contractId, in: path, required: true, schema: { type: string } } ]
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /contracts/{contractId}/accept:
+    post:
+      tags: [contracts]
+      summary: Customer admin accepts contract terms
+      parameters: [ { name: contractId, in: path, required: true, schema: { type: string } } ]
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+
+  /transport-jobs:
+    get:
+      tags: [logistics]
+      summary: Delivery and pickup jobs for a depot and date
+      parameters:
+        - { $ref: '#/components/parameters/Depot' }
+        - { name: date, in: query, schema: { type: string, format: date } }
+      responses: { '200': { $ref: '#/components/responses/List' } }
+  /routes:
+    get:
+      tags: [logistics]
+      summary: Routes per depot and date
+      parameters:
+        - { $ref: '#/components/parameters/Depot' }
+        - { name: date, in: query, schema: { type: string, format: date } }
+      responses: { '200': { $ref: '#/components/responses/List' } }
+  /routes/{routeId}:
+    get:
+      tags: [logistics]
+      summary: Route with ordered stops
+      parameters: [ { $ref: '#/components/parameters/RouteId' } ]
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+    patch:
+      tags: [logistics]
+      summary: Reorder stops or change driver/vehicle (staff)
+      parameters: [ { $ref: '#/components/parameters/RouteId' } ]
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /routes/{routeId}/dispatch:
+    post:
+      tags: [logistics]
+      summary: Dispatch a route. Human only
+      parameters: [ { $ref: '#/components/parameters/RouteId' } ]
+      responses: { '200': { $ref: '#/components/responses/Item' }, '202': { $ref: '#/components/responses/Approval' } }
+  /transport-jobs/{jobId}/complete:
+    post:
+      tags: [logistics]
+      summary: Driver marks a delivery or pickup done, with signature name
+      parameters: [ { name: jobId, in: path, required: true, schema: { type: string } } ]
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /driver/today:
+    get:
+      tags: [logistics]
+      summary: The signed-in driver's stops for today (mobile layout)
+      responses: { '200': { $ref: '#/components/responses/List' } }
+
+  /inspections:
+    post:
+      tags: [inspections]
+      summary: Record check-out or check-in (meter hours, fuel, checklist, cleanliness)
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '201': { $ref: '#/components/responses/Item' } }
+  /inspections/{inspectionId}:
+    get:
+      tags: [inspections]
+      summary: Inspection with photos
+      parameters: [ { name: inspectionId, in: path, required: true, schema: { type: string } } ]
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /inspections/{inspectionId}/photos:
+    post:
+      tags: [inspections]
+      summary: Upload condition photos (multipart)
+      parameters: [ { name: inspectionId, in: path, required: true, schema: { type: string } } ]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+                caption: { type: string }
+      responses: { '201': { $ref: '#/components/responses/Item' } }
+  /photos/{photoId}:
+    get:
+      tags: [inspections]
+      summary: Photo bytes, scope-checked
+      parameters: [ { name: photoId, in: path, required: true, schema: { type: string } } ]
+      responses:
+        '200': { description: Image, content: { image/jpeg: { schema: { type: string, format: binary } } } }
+
+  /damage-reports:
+    get:
+      tags: [damage]
+      summary: Damage reports in scope
+      parameters: [ { $ref: '#/components/parameters/Status' } ]
+      responses: { '200': { $ref: '#/components/responses/List' } }
+    post:
+      tags: [damage]
+      summary: Create a damage report (staff at check-in, or customer)
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '201': { $ref: '#/components/responses/Item' } }
+  /damage-reports/{reportId}:
+    get:
+      tags: [damage]
+      summary: Damage report with photos, assessment and proposal
+      parameters: [ { $ref: '#/components/parameters/ReportId' } ]
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /damage-reports/{reportId}/decision:
+    post:
+      tags: [damage]
+      summary: Branch manager charges, waives or marks disputed. Human only
+      parameters: [ { $ref: '#/components/parameters/ReportId' } ]
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '200': { $ref: '#/components/responses/Item' }, '403': { $ref: '#/components/responses/Forbidden' } }
+
+  /work-orders:
+    get:
+      tags: [maintenance]
+      summary: Service work orders for a depot
+      parameters:
+        - { $ref: '#/components/parameters/Depot' }
+        - { $ref: '#/components/parameters/Status' }
+      responses: { '200': { $ref: '#/components/responses/List' } }
+    post:
+      tags: [maintenance]
+      summary: Create a work order (staff)
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '201': { $ref: '#/components/responses/Item' } }
+  /work-orders/{workOrderId}:
+    patch:
+      tags: [maintenance]
+      summary: Update status, assignment, notes
+      parameters: [ { name: workOrderId, in: path, required: true, schema: { type: string } } ]
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /maintenance/due:
+    get:
+      tags: [maintenance]
+      summary: Units due or overdue for service, by meter hours or date
+      parameters: [ { $ref: '#/components/parameters/Depot' } ]
+      responses: { '200': { $ref: '#/components/responses/List' } }
+  /units/{unitId}/ground:
+    post:
+      tags: [maintenance]
+      summary: Take a unit out of service as unsafe. Human only (branch manager)
+      parameters: [ { name: unitId, in: path, required: true, schema: { type: string } } ]
+      responses: { '200': { $ref: '#/components/responses/Item' }, '202': { $ref: '#/components/responses/Approval' } }
+
+  /invoices:
+    get:
+      tags: [invoicing]
+      summary: Invoices in scope; customers see own company, filter by project or cost centre
+      parameters:
+        - { $ref: '#/components/parameters/Status' }
+        - { name: projectId, in: query, schema: { type: string } }
+        - { name: costCentreId, in: query, schema: { type: string } }
+      responses: { '200': { $ref: '#/components/responses/List' } }
+    post:
+      tags: [invoicing]
+      summary: Create a draft invoice for a returned booking (staff)
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '201': { $ref: '#/components/responses/Item' } }
+  /invoices/{invoiceId}:
+    get:
+      tags: [invoicing]
+      summary: Invoice with lines, VAT and deposit settlement
+      parameters: [ { $ref: '#/components/parameters/InvoiceId' } ]
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /invoices/{invoiceId}/issue:
+    post:
+      tags: [invoicing]
+      summary: Issue an invoice. Human only
+      parameters: [ { $ref: '#/components/parameters/InvoiceId' } ]
+      responses: { '200': { $ref: '#/components/responses/Item' }, '202': { $ref: '#/components/responses/Approval' } }
+  /invoices/{invoiceId}/credit-note:
+    post:
+      tags: [invoicing]
+      summary: Create a credit note. Human only (branch manager)
+      parameters: [ { $ref: '#/components/parameters/InvoiceId' } ]
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '201': { $ref: '#/components/responses/Item' } }
+
+  /customers:
+    get:
+      tags: [customers]
+      summary: Staff. Customer companies with credit limit and exposure
+      responses: { '200': { $ref: '#/components/responses/List' } }
+  /customers/{customerId}:
+    get:
+      tags: [customers]
+      summary: Customer account overview (own company for customer users)
+      parameters: [ { $ref: '#/components/parameters/CustomerId' } ]
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /customers/{customerId}/credit-limit:
+    patch:
+      tags: [customers]
+      summary: Change credit limit. Human only (branch manager)
+      parameters: [ { $ref: '#/components/parameters/CustomerId' } ]
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '200': { $ref: '#/components/responses/Item' }, '202': { $ref: '#/components/responses/Approval' } }
+  /customers/{customerId}/users:
+    get:
+      tags: [customers]
+      summary: Company admin. Users of the customer company
+      parameters: [ { $ref: '#/components/parameters/CustomerId' } ]
+      responses: { '200': { $ref: '#/components/responses/List' } }
+    post:
+      tags: [customers]
+      summary: Company admin invites a user (email via Mailpit)
+      parameters: [ { $ref: '#/components/parameters/CustomerId' } ]
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '201': { $ref: '#/components/responses/Item' } }
+  /customers/{customerId}/projects:
+    get:
+      tags: [customers]
+      summary: Projects of the customer company
+      parameters: [ { $ref: '#/components/parameters/CustomerId' } ]
+      responses: { '200': { $ref: '#/components/responses/List' } }
+    post:
+      tags: [customers]
+      summary: Company admin creates a project
+      parameters: [ { $ref: '#/components/parameters/CustomerId' } ]
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '201': { $ref: '#/components/responses/Item' } }
+  /customers/{customerId}/cost-centres:
+    get:
+      tags: [customers]
+      summary: Cost centres of the customer company
+      parameters: [ { $ref: '#/components/parameters/CustomerId' } ]
+      responses: { '200': { $ref: '#/components/responses/List' } }
+    post:
+      tags: [customers]
+      summary: Company admin creates a cost centre
+      parameters: [ { $ref: '#/components/parameters/CustomerId' } ]
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '201': { $ref: '#/components/responses/Item' } }
+
+  /approvals:
+    get:
+      tags: [approvals]
+      summary: Approval requests the caller may decide, plus own proposals
+      parameters: [ { $ref: '#/components/parameters/Status' } ]
+      responses: { '200': { $ref: '#/components/responses/List' } }
+  /approvals/count:
+    get:
+      tags: [approvals]
+      summary: Pending count for the nav badge
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /approvals/{approvalId}:
+    get:
+      tags: [approvals]
+      summary: Approval card content (what, why, now/proposed, proposer agent, approver)
+      parameters: [ { $ref: '#/components/parameters/ApprovalId' } ]
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+  /approvals/{approvalId}/approve:
+    post:
+      tags: [approvals]
+      summary: Approve, optionally with edited values; runs the action as the approver
+      parameters: [ { $ref: '#/components/parameters/ApprovalId' } ]
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '200': { $ref: '#/components/responses/Item' }, '403': { $ref: '#/components/responses/Forbidden' } }
+  /approvals/{approvalId}/reject:
+    post:
+      tags: [approvals]
+      summary: Reject with optional reason
+      parameters: [ { $ref: '#/components/parameters/ApprovalId' } ]
+      requestBody: { $ref: '#/components/requestBodies/Json' }
+      responses: { '200': { $ref: '#/components/responses/Item' } }
+
+  /audit:
+    get:
+      tags: [audit]
+      summary: Branch manager / parent admin. Audit log filter by agent client_id, user, object, trace
+      parameters:
+        - { name: agentClientId, in: query, schema: { type: string } }
+        - { name: traceId, in: query, schema: { type: string } }
+      responses: { '200': { $ref: '#/components/responses/List' } }
+
+components:
+  securitySchemes:
+    thunderid:
+      type: oauth2
+      description: ThunderID access token (authorization code + PKCE for users; OBO token exchange for agents)
+      flows:
+        authorizationCode:
+          authorizationUrl: https://id.nordvik.localhost:7443/oauth2/authorize
+          tokenUrl: https://id.nordvik.localhost:7443/oauth2/token
+          scopes:
+            catalog:read: Read catalog and availability
+            booking:read: Read bookings in scope
+            booking:request: Create booking requests
+            booking:confirm: Confirm bookings (human roles only)
+            quote:read: Read quotes
+            quote:draft: Draft quotes
+            quote:send: Send quotes (human roles only)
+            logistics:read: Read transport jobs and routes
+            logistics:plan: Draft routes
+            route:dispatch: Dispatch routes (human roles only)
+            inspection:write: Record inspections and photos
+            damage:read: Read damage reports
+            damage:assess: Draft damage assessments
+            damage:charge: Decide damage charges (human roles only)
+            maintenance:read: Read service plans and work orders
+            maintenance:plan: Draft work orders
+            machine:ground: Ground a machine (human roles only)
+            invoice:read: Read invoices
+            invoice:draft: Draft invoices
+            invoice:issue: Issue invoices and credit notes (human roles only)
+            customer:admin: Manage customer company users, projects, cost centres
+            credit:change: Change credit limits (human roles only)
+            approval:decide: Decide approval requests
+            audit:read: Read the audit log
+  parameters:
+    Category: { name: category, in: query, schema: { type: string } }
+    Depot: { name: depotId, in: query, schema: { type: string } }
+    ModelId: { name: modelId, in: path, required: true, schema: { type: string } }
+    ModelIdQuery: { name: modelId, in: query, schema: { type: string } }
+    From: { name: from, in: query, required: true, schema: { type: string, format: date-time } }
+    To: { name: to, in: query, required: true, schema: { type: string, format: date-time } }
+    Status: { name: status, in: query, schema: { type: string } }
+    QuoteId: { name: quoteId, in: path, required: true, schema: { type: string } }
+    BookingId: { name: bookingId, in: path, required: true, schema: { type: string } }
+    RouteId: { name: routeId, in: path, required: true, schema: { type: string } }
+    ReportId: { name: reportId, in: path, required: true, schema: { type: string } }
+    InvoiceId: { name: invoiceId, in: path, required: true, schema: { type: string } }
+    CustomerId: { name: customerId, in: path, required: true, schema: { type: string } }
+    ApprovalId: { name: approvalId, in: path, required: true, schema: { type: string } }
+  requestBodies:
+    Json:
+      required: true
+      content:
+        application/json:
+          schema: { type: object, additionalProperties: true }
+  responses:
+    List:
+      description: List
+      content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { type: object } }, total: { type: integer } } } } }
+    Item:
+      description: Object
+      content: { application/json: { schema: { type: object, additionalProperties: true } } }
+    Approval:
+      description: Accepted as a proposal; an approval request was created
+      content: { application/json: { schema: { type: object, properties: { approvalId: { type: string }, status: { type: string } } } } }
+    NotFound: { description: Not found or out of scope }
+    Forbidden: { description: Role or scope does not allow this action }
+    Conflict: { description: No unit available or illegal state transition }
+
+x-mcp-tools:
+  server: rental-core MCP (ballerina/mcp, mcp.v2), port 9097, path /mcp (proposed), reached only through the gateway Mcp proxy
+  rules:
+    - Every tool runs with the caller's OBO token and applies the user's scope.
+    - Tools marked approval create an approval_request and never perform the action themselves.
+    - Every tool call writes audit_log with the agent client_id and trace_id.
+  tools:
+    # Booking assistant (customer) and shared reads
+    - { name: searchCatalog, scope: catalog:read, approval: false, usedBy: [booking-assistant, quote-upsell], summary: Search models by category, keyword, specs }
+    - { name: getModelDetails, scope: catalog:read, approval: false, usedBy: [booking-assistant, quote-upsell], summary: Specs, rates, add-ons, certificate needs }
+    - { name: checkAvailability, scope: catalog:read, approval: false, usedBy: [booking-assistant, quote-upsell, logistics-planner], summary: Free units per model and depot for a period }
+    - { name: findAlternatives, scope: catalog:read, approval: false, usedBy: [booking-assistant], summary: Similar models, other depots or nearby dates when unavailable }
+    - { name: estimatePrice, scope: catalog:read, approval: false, usedBy: [booking-assistant, quote-upsell], summary: Price breakdown for a period and options }
+    - { name: listMyProjects, scope: booking:read, approval: false, usedBy: [booking-assistant], summary: The customer's projects and cost centres }
+    - { name: proposeBookingRequest, scope: booking:request, approval: false, usedBy: [booking-assistant], summary: Create a booking in REQUESTED for the customer to review }
+    - { name: proposeBookingConfirmation, scope: booking:request, approval: true, usedBy: [booking-assistant], summary: Ask counter staff to confirm a booking }
+    - { name: getBookingStatus, scope: booking:read, approval: false, usedBy: [booking-assistant], summary: Status, delivery window and timeline of a booking in scope }
+    - { name: listMyBookings, scope: booking:read, approval: false, usedBy: [booking-assistant], summary: Bookings of the caller's company }
+    - { name: proposeExtension, scope: booking:request, approval: true, usedBy: [booking-assistant], summary: Propose extending a rental }
+    # Quote and upsell agent (counter/sales)
+    - { name: getCustomerAccount, scope: quote:read, approval: false, usedBy: [quote-upsell], summary: Account, agreement discount, credit limit and exposure }
+    - { name: listCustomerHistory, scope: quote:read, approval: false, usedBy: [quote-upsell], summary: Past rentals and add-ons of a customer }
+    - { name: draftQuote, scope: quote:draft, approval: false, usedBy: [quote-upsell], summary: Create or update a draft quote with lines }
+    - { name: suggestAddOns, scope: catalog:read, approval: false, usedBy: [quote-upsell], summary: Relevant attachments, safety kits, damage waiver }
+    - { name: proposeSendQuote, scope: quote:draft, approval: true, usedBy: [quote-upsell], summary: Ask the sales person to send; manager if discount above threshold }
+    # Damage and maintenance triage agent (service)
+    - { name: getInspection, scope: damage:read, approval: false, usedBy: [damage-triage], summary: Check-in data, meter hours, fuel, checklist }
+    - { name: listConditionPhotos, scope: damage:read, approval: false, usedBy: [damage-triage], summary: Photo metadata and captions for check-out and check-in comparison }
+    - { name: listDamageReports, scope: damage:read, approval: false, usedBy: [damage-triage], summary: Open damage reports }
+    - { name: draftDamageAssessment, scope: damage:assess, approval: false, usedBy: [damage-triage], summary: Severity, likely cause, repair estimate, proposed charge or waiver }
+    - { name: proposeDamageCharge, scope: damage:assess, approval: true, usedBy: [damage-triage], summary: Ask the branch manager to charge or waive }
+    - { name: listServiceDue, scope: maintenance:read, approval: false, usedBy: [damage-triage], summary: Units due or overdue for service }
+    - { name: getUnitHistory, scope: maintenance:read, approval: false, usedBy: [damage-triage], summary: Service, damage and usage history of a unit }
+    - { name: draftWorkOrder, scope: maintenance:plan, approval: false, usedBy: [damage-triage], summary: Draft a work order in a free slot }
+    - { name: proposeGroundMachine, scope: maintenance:plan, approval: true, usedBy: [damage-triage], summary: Ask the branch manager to take an unsafe unit out of service }
+    - { name: draftInvoiceLines, scope: invoice:draft, approval: false, usedBy: [damage-triage], summary: Draft fuel, extra hours, cleaning and damage lines for a returned booking }
+    # Logistics planning agent (depot)
+    - { name: listTransportJobs, scope: logistics:read, approval: false, usedBy: [logistics-planner], summary: Deliveries and pickups for a depot and date }
+    - { name: listDriversAndVehicles, scope: logistics:read, approval: false, usedBy: [logistics-planner], summary: Available drivers and vehicles with capacity }
+    - { name: draftRoutePlan, scope: logistics:plan, approval: false, usedBy: [logistics-planner], summary: Propose routes with ordered stops and time windows }
+    - { name: checkRouteConflicts, scope: logistics:read, approval: false, usedBy: [logistics-planner], summary: Capacity, time window and machine readiness conflicts }
+    - { name: proposeDispatchRoute, scope: logistics:plan, approval: true, usedBy: [logistics-planner], summary: Ask the depot lead to dispatch a route }
+    - { name: proposeReplacementUnit, scope: logistics:plan, approval: true, usedBy: [logistics-planner, damage-triage], summary: Propose swapping a unit that is in service or damaged }

@@ -1,0 +1,46 @@
+# Official chart oci://ghcr.io/thunder-id/helm-charts/thunderid 1.1.2, namespace rental-identity.
+# Modelled on AMP's own Thunder (SQLite, HTTP only, exposed via AMP's gateway-default on :8080).
+fullnameOverride: thunderid
+deployment:
+  replicaCount: 1
+  image:
+    tag: "1.1.2"
+  securityContext:
+    readOnlyRootFilesystem: false
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { cpu: "1", memory: 384Mi }
+hpa: { enabled: false }
+pdb: { minAvailable: 0 }
+ingress: { enabled: false }
+persistence: { enabled: true, size: 1Gi }
+configuration:
+  server:
+    httpOnly: true
+    publicUrl: "http://id.nordvik.localhost:8080"
+  consoleClient:
+    # 1.1.2 seeds its System resource server with this fixed name, not "<publicUrl>/mcp" as the chart assumes (blank console otherwise)
+    resourceIdentifier: "https://localhost:8090/mcp"
+  gateClient:
+    hostname: id.nordvik.localhost
+    port: 8080
+    scheme: http
+  jwt:
+    issuer: "http://id.nordvik.localhost:8080"
+  cache: { disabled: false }
+  passkey:
+    allowedOrigins: ["http://id.nordvik.localhost:8080"]
+  database:
+    config: { type: sqlite }
+    runtime_transient: { type: sqlite }
+    entity: { type: sqlite }
+    runtime_persistent: { type: sqlite }
+setup:
+  enabled: true
+  admin:
+    username: admin
+    passwordRef: { name: thunderid-admin, key: password }
+bootstrap:
+  configMap:
+    name: thunderid-nordvik-bootstrap
+    files: [50-nordvik.yaml]

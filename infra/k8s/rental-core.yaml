@@ -1,0 +1,45 @@
+# The rental business system: REST (9096) and the agents' tools over MCP (9097). Only the API gateway may call it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: photos, namespace: rental-core }
+spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 1Gi } } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: rental-core, namespace: rental-core }
+spec: { selector: { app: rental-core }, ports: [{ name: rest, port: 9096 }, { name: mcp, port: 9097 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: rental-core, namespace: rental-core }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: rental-core } }
+  template:
+    metadata: { labels: { app: rental-core } }
+    spec:
+      securityContext: { fsGroup: 10014 }
+      containers:
+        - name: rental-core
+          image: nordvik/rental-core:dev
+          imagePullPolicy: Never
+          env:
+            - { name: BAL_CONFIG_VAR_DBPASSWORD, valueFrom: { secretKeyRef: { name: rental-secrets, key: postgres } } }
+            - { name: BAL_CONFIG_VAR_AGENTSHAREDKEY, valueFrom: { secretKeyRef: { name: rental-secrets, key: agentShared } } }
+            - { name: BAL_CONFIG_VAR_AGENTKEYS, valueFrom: { secretKeyRef: { name: rental-secrets, key: agentKeys } } }
+            - { name: BAL_CONFIG_VAR_AGENTURL, value: "{{AGENT_URL}}" }
+          ports: [{ containerPort: 9096 }, { containerPort: 9097 }]
+          startupProbe: { httpGet: { path: /rental/v1/health, port: 9096 }, periodSeconds: 2, failureThreshold: 90 }
+          readinessProbe: { httpGet: { path: /rental/v1/health, port: 9096 }, periodSeconds: 10, timeoutSeconds: 4 }
+          resources: { requests: { cpu: 25m, memory: 128Mi }, limits: { memory: 640Mi } }
+          volumeMounts: [{ name: photos, mountPath: /data/photos }]
+      volumes: [{ name: photos, persistentVolumeClaim: { claimName: photos } }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: only-from-gateway, namespace: rental-core }
+spec:
+  podSelector: { matchLabels: { app: rental-core } }
+  policyTypes: [Ingress]
+  ingress: [{ from: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: rental-gateway } } }] }]
