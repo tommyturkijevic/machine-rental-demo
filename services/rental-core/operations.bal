@@ -206,8 +206,7 @@ isolated function draftInvoice(string bookingId) returns error? {
     if check maybe(`SELECT id FROM rental.invoice WHERE booking_id = ${bookingId}`) is Obj {
         return;
     }
-    string id = check nextId("invoice", "INV-2027-", 4, 319);
-    _ = check run(`INSERT INTO rental.invoice (id, customer_id, booking_id, project_id, cost_centre_id, status) SELECT ${id}, customer_id, id, project_id, cost_centre_id, 'DRAFT' FROM rental.booking WHERE id = ${bookingId}`);
+    string id = check insertId(`INSERT INTO rental.invoice (id, customer_id, booking_id, project_id, cost_centre_id, status) SELECT rental.next_id('invoice', 'INV-2027-', 4, 319), customer_id, id, project_id, cost_centre_id, 'DRAFT' FROM rental.booking WHERE id = ${bookingId} RETURNING id`);
     _ = check run(`INSERT INTO rental.invoice_line (invoice_id, line_type, description, quantity, unit_price, amount) SELECT ${id}, 'RENTAL', 'Hyra enligt avtal ' || 'K-' || substr(b.id, 3), 1, b.net, b.net FROM rental.booking b WHERE b.id = ${bookingId}`);
     check retotal(id);
 }
@@ -328,9 +327,10 @@ isolated function createWorkOrder(Person p, WorkOrderIn w) returns Obj|error {
         return refuse(409, "NO_SLOT", "The unit has no free slot in the next 30 days.");
     }
     string d = str(slot, "d");
-    string id = same is Obj ? str(same, "id") : check nextId("work_order", "WO-2027-", 4, 85);
+    string id;
     string status = p.agent is string ? "DRAFT" : "SCHEDULED";
     transaction {
+        id = same is Obj ? str(same, "id") : check nextId("work_order", "WO-2027-", 4, 85);      // in the transaction: the number stays locked until it is used
         _ = check run(q(`INSERT INTO rental.work_order (id, unit_id, depot_id, kind, status, priority, assigned_to_sub, damage_report_id, scheduled_start, scheduled_end, meter_hours, notes, proposed_by_agent)
             VALUES (${id}, ${w.unitId}, ${str(u, "depotId")}, ${w.kind}, ${status}, ${w.priority}, (SELECT sub FROM rental.app_user WHERE depot_id = ${str(u, "depotId")} AND 'service-tech' = ANY(roles) LIMIT 1), ${report}, `, begin(d), `, `, finish(d), ` + make_interval(days => ${w.days - 1}::int), ${num(u["meterHours"])}, ${w.notes}, ${p.agent})
             ON CONFLICT (id) DO UPDATE SET kind = excluded.kind, notes = excluded.notes, status = excluded.status, damage_report_id = excluded.damage_report_id, scheduled_start = excluded.scheduled_start, scheduled_end = excluded.scheduled_end`));

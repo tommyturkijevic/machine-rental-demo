@@ -64,6 +64,14 @@ if "--no-mcp" not in sys.argv:
     r = tool("agent-damage-triage", "draftWorkOrder", {"unitId": "NV-EX-0007", "kind": "SCHEDULED_SERVICE", "notes": "500 h service"}); ok("MCP: work order WO-2027-0085 drafted", val(r).get("id") == "WO-2027-0085", r)
     jobs = val(tool("agent-logistics-planner", "listTransportJobs", {"date": str(TOM)})); ok("MCP: 7 jobs tomorrow", len(jobs) == 7, jobs)
     ids = [j["id"] for j in jobs]; r = tool("agent-logistics-planner", "draftRoutePlan", {"date": str(TOM), "driverSubs": ["nordvik-karim", "staff-mikael"], "vehicleIds": ["NV-TR-01", "NV-TR-02"], "jobIdLists": [",".join(ids[:4]), ",".join(ids[4:])]}); rt = val(r); ok("MCP: two routes drafted", isinstance(rt, list) and len(rt) == 2, r)
+    mixed = 0; plan = {"date": str(TOM), "driverSubs": ["nordvik-karim", "staff-mikael"], "vehicleIds": ["NV-TR-01", "NV-TR-02"], "jobIdLists": [",".join(ids[:4]), ",".join(ids[4:])]}
+    for _ in range(8):          # an agent may propose both routes in the same moment: every approval must describe its own route
+        pair = [x["id"] for x in val(tool("agent-logistics-planner", "draftRoutePlan", plan))]
+        with cf.ThreadPoolExecutor(2) as ex: list(ex.map(lambda i: tool("agent-logistics-planner", "proposeDispatchRoute", {"routeId": i}), pair))
+        cards = {a["objectId"]: a for a in c("peter", "GET", "/approvals")[1] if a["action"] == "ROUTE_DISPATCH"}
+        mixed += set(cards) != set(pair) or any(i not in json.dumps(a["proposal"]["title"]) for i, a in cards.items())
+    ok("two proposals at once, 8 times: two approvals, each for its own route", mixed == 0, mixed)
+    r = tool("agent-logistics-planner", "draftRoutePlan", plan); rt = val(r)
     s, r = c("johan", "POST", f"/routes/{rt[0]['id']}/dispatch"); ok("Johan may not dispatch", s == 403, r)
     s, r = c("peter", "POST", f"/routes/{rt[0]['id']}/dispatch"); ok("Peter dispatches", s in (200, 201) and r["status"] == "DISPATCHED", r)
     s, r = c("karim", "GET", "/driver/today"); ok("Karim sees his route", s == 200 and r and len(r["stops"]) == 4, r)

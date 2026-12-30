@@ -19,7 +19,7 @@ const STYLE = `
 #demo-chapter.show{opacity:1}
 #demo-chapter .w{max-width:760px;padding:0 40px}
 #demo-chapter .k{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#f2a900;font-weight:700}
-#demo-chapter h1{font-size:44px;line-height:1.1;margin:10px 0 16px;font-weight:700}
+#demo-chapter h1{color:#fff;letter-spacing:0;text-transform:none;font-size:44px;line-height:1.1;margin:10px 0 16px;font-weight:700}
 #demo-chapter p{font-size:19px;color:#cbd5e1;margin:0}
 #demo-chapter p b{color:#fff}#demo-chapter p span{display:block;margin-top:12px}
 #demo-note,#demo-chapter .w{zoom:${Number(process.env.DEMO_NOTE_ZOOM || 1)}}

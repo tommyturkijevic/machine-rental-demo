@@ -44,6 +44,12 @@ isolated function one(sql:ParameterizedQuery q, string what) returns Obj|error {
     return r ?: refuse(404, "NOT_FOUND", what.substring(0, 1).toUpperAscii() + what.substring(1) + " not found");
 }
 
+// For INSERT ... RETURNING id: the new row's id.
+isolated function insertId(sql:ParameterizedQuery q) returns string|error {
+    string id = check db->queryRow(q);
+    return id;
+}
+
 isolated function run(sql:ParameterizedQuery q) returns int|error {
     sql:ExecutionResult r = check db->execute(q);
     return r.affectedRowCount ?: 0;

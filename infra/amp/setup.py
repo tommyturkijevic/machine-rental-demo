@@ -168,7 +168,8 @@ def guardrails():
         names = [p["name"] for p in api(path)["envMappings"]["default"]["configuration"]["policies"]]
     say("guardrails on every agent's model route: " + ", ".join(names))
 def ready():
-    for _ in range(80):
+    for n in range(240):      # up to 12 minutes: Kubernetes hands out the agents' secrets one by one, and other demos can have thousands in the queue
+        if n == 20: print("  the agents wait for their secrets from Agent Manager; this can take some minutes", flush=True)
         pods = [p for p in json.loads(kubectl("get", "pods", "-A", "-l", f"openchoreo.dev/project={PROJECT}", "-o", "json").stdout or "{}").get("items", []) if not p["metadata"].get("deletionTimestamp") and p["metadata"]["namespace"].startswith("dp-")]
         up = {p["metadata"]["labels"].get("openchoreo.dev/component") for p in pods if all(c.get("ready") for c in p["status"].get("containerStatuses") or [{}])}
         if set(AGENTS) <= up: say("4 agents run in Agent Manager (http://console.amp.localhost:8080)"); return

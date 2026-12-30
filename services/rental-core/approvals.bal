@@ -25,11 +25,12 @@ type Proposal record {|
 isolated function propose(Person p, Proposal x) returns Obj|error {
     json proposal = {title: x.title, why: x.why, now: x.now, proposed: x.proposed, values: x.values, edit: x.edit};
     Obj? same = check maybe(`SELECT id FROM rental.approval_request WHERE action = ${x.action} AND object_id = ${x.objectId} AND status = 'PENDING'`);
-    string id = same is Obj ? str(same, "id") : check nextId("approval_request", "AP-", 5, 1);
+    string? known = same is Obj ? str(same, "id") : ();
     string? trace = p.trace == "" ? () : p.trace;
-    _ = check run(`INSERT INTO rental.approval_request (id, action, object_type, object_id, proposal, reason, proposed_by_agent, proposed_for_sub, approver_role, approver_depot_id, status, trace_id)
-        VALUES (${id}, ${x.action}, ${x.objectType}, ${x.objectId}, ${proposal.toJsonString()}::jsonb, ${x.why.en}, ${p.agent}, ${p.sub}, ${x.approver}, ${x.depotId}, 'PENDING', ${trace})
-        ON CONFLICT (id) DO UPDATE SET proposal = excluded.proposal, reason = excluded.reason, proposed_by_agent = excluded.proposed_by_agent, proposed_for_sub = excluded.proposed_for_sub, trace_id = excluded.trace_id, created_at = now()`);
+    // The number is taken and used in one statement: two proposals at the same moment must never share one.
+    string id = check insertId(`INSERT INTO rental.approval_request (id, action, object_type, object_id, proposal, reason, proposed_by_agent, proposed_for_sub, approver_role, approver_depot_id, status, trace_id)
+        VALUES (coalesce(${known}::text, rental.next_id('approval_request', 'AP-', 5, 1)), ${x.action}, ${x.objectType}, ${x.objectId}, ${proposal.toJsonString()}::jsonb, ${x.why.en}, ${p.agent}, ${p.sub}, ${x.approver}, ${x.depotId}, 'PENDING', ${trace})
+        ON CONFLICT (id) DO UPDATE SET proposal = excluded.proposal, reason = excluded.reason, proposed_by_agent = excluded.proposed_by_agent, proposed_for_sub = excluded.proposed_for_sub, trace_id = excluded.trace_id, created_at = now() RETURNING id`);
     check audit(p, "propose." + x.action.toLowerAscii(), x.objectType, x.objectId, "PENDING_APPROVAL", {approvalId: id, approver: x.approver});
     mail(mailTo(x.approver, x.depotId), "Approval needed: " + x.title.en, "A decision is waiting for you", x.why.en, [["Now", x.now.en], ["Proposed", x.proposed.en], ["Proposed by", p.agent ?: p.name]], "Open approvals", "/approvals/" + id, "approval", id);
     return {approvalId: id, status: "PENDING", decidedBy: x.approver, note: "Nothing has changed yet. A person decides."};
