@@ -115,6 +115,14 @@ def room(need=12):
         if free() >= need: return
         time.sleep(10)
     stop(f"only {free():.0f} GB free in the VM, a build needs {need}. docs/RUNBOOK.md, 'Disk', says how to make room")
+def accepted(name, key):
+    """Does Agent Manager's gateway let this key through to the agent? Only a clear 401 means no."""
+    code = ""
+    for _ in range(20):
+        code = sh("curl", "-s", "-o", "/dev/null", "-m", "8", "-w", "%{http_code}", "-H", "@-", f"http://default-default.am-gateway.localhost:19080/{name}/health", input=f"X-API-Key: {key}").stdout
+        if code in ("200", "401"): break
+        time.sleep(3)      # a resumed agent needs some seconds to start
+    return code != "401"
 def agent(name):
     cid, profile, secret, title, about = AGENTS[name]; url, branch, commit = source(); s = state().get(name, {})
     have = api(A(name), ok404=True); done = None
@@ -139,6 +147,7 @@ def agent(name):
     api(A(name) + "/deploy-settings", "PUT", {"environmentName": "default", "resilienceTimeoutSeconds": 170})
     size = {"replicas": 1, "autoScaling": {"enabled": False, "minReplicas": 1, "maxReplicas": 1}, "resources": {"requests": {"cpu": "25m", "memory": "192Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}}}
     if api(A(name) + "/resource-configs?environment=default").get("resources") != size["resources"]: api(A(name) + "/resource-configs?environment=default", "PUT", size)
+    if s.get("key") and not accepted(name, s["key"]): s["key"] = ""      # suspending an agent makes the gateway forget its keys, and resuming does not bring them back
     if not s.get("key"): s["key"] = api(A(name) + "/environments/default/api-keys", "POST", {"displayName": f"rental-core-{int(time.time())}"})["apiKey"]
     keep(name, s)
 def agents():

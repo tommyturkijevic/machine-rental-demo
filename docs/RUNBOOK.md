@@ -33,6 +33,7 @@ Images without a name are left over from earlier builds, also of other demos. `d
 | Symptom | What to do |
 |---|---|
 | "The assistant is not available right now" | The agent is starting, or suspended in Agent Manager: open its Deploy page and select Resume, or run `./up.sh` |
+| "The assistant is not available" after an agent was suspended and resumed by hand | The gateway forgets an agent's key when it is suspended. `./up.sh` tests the keys and issues new ones |
 | Agents answer 503 after a restart of the VM | `infra/amp/setup.sh restore`. Agent Manager's secret store is empty after a restart; `up.sh` fills Nordvik's part again |
 | Dates in the example data look old | `./up.sh --reseed`. They count from the day of the seed |
 | `up.sh` stops with "only …m CPU is free" (CPU is full) | Other demos have reserved the CPU. After a restart of the VM their evaluation runs wait for a login that Agent Manager puts back within an hour; the runs then finish by themselves, up to 17 minutes later. Wait and run `./up.sh` again |
