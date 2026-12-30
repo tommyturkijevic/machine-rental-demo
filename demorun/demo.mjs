@@ -1,6 +1,7 @@
 // Recorded walkthrough of the Nordvik demo: the portal in seven roles, Mailpit and Choreo Labs Agent Manager, live in one Chrome window
 // with notes on screen. Started by run.sh; README.md has the options.
-import { readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { closeSync, openSync, readFileSync } from "node:fs";
 import { chapter as card, clearNote, note } from "./overlay.mjs";
 import { openWindow } from "./window.mjs";
 import { LIST, clock, startChapters } from "./chapters.mjs";
@@ -21,6 +22,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms * SPEED)), plain = (s) 
 const problems = [], problem = (what) => { problems.push(what); console.log(`  ! ${what}`); };
 let shot = 0; const snap = async (p, name) => { if (SHOTS) { await p.waitForTimeout(400); await p.screenshot({ path: `${SHOTS}/${String(++shot).padStart(2, "0")}-${name}.png`, timeout: 8000 }).catch(() => {}); } };
 const id = (p, name) => p.getByTestId(name);
+// Scores the booking assistant's new conversation while the demo goes on; it takes some minutes and is shown near the end.
+let scoring = null; const score = () => { const log = openSync(new URL("../.state/evaluate.log", import.meta.url), "w"), c = spawn(new URL("../infra/amp/setup.sh", import.meta.url).pathname, ["evaluate", "nordvik-booking-assistant"], { stdio: ["ignore", log, log] }); closeSync(log); scoring = { done: false, ok: false }; scoring.end = new Promise((r) => { c.on("exit", (code) => { scoring.done = true; scoring.ok = code === 0; r(); }); c.on("error", () => { scoring.done = true; r(); }); }); };
 const seen = async (l, what, ms = 25000) => l.first().waitFor({ timeout: ms }).then(() => true, () => { problem(`${what}: did not appear`); return false; });
 async function frame(target) {
   if (!await target.count()) return null;
@@ -90,7 +93,7 @@ const PARTS = [
     await say(e, "prepared", "Result", "A draft, not a booking", "Below the answer is what the agent <b>really did</b>, taken from the audit log, not from what the model says.", { target: last(e), where: "bl" });
     booking = (await id(last(e), "made-B").innerText().catch(() => "")).match(/B-\d{4}-\d{6}/)?.[0] ?? booking; await id(last(e), "made-B").click(); await wait(900); await close(e); await seen(id(e, "submit"), "the request");
     await say(e, "request", "Erik decides", "He checks it and sends it himself", "Machines, dates, project and cost centre are filled in. The price comes from fixed rules, never from the language model.", { target: e.locator(".receipt").first(), where: "bl" });
-    await id(e, "submit").click(); await wait(1500);
+    await id(e, "submit").click(); await wait(1500); score();
   }],
   ["Quote and upsell", "Johan gets the request. A second agent drafts the quote.", async () => {
     const j = await as("johan", `/requests/${booking}`); await seen(id(j, "agent-quote"), "the request at the depot");
@@ -132,13 +135,19 @@ const PARTS = [
     const s = await as("sara", "/maintenance"); await seen(id(s, "due-NV-EX-0007"), "the service list"); await say(s, "service", "Maintenance", "Overdue machines stand out", "The same agent can plan the service in a free slot. Taking a machine out of service is up to people.", { target: id(s, "due-NV-EX-0007"), where: "br" });
     const a = await as("anna", "/invoices"); await say(a, "costs", "Anna, company admin", "Costs by project and cost centre", "The invoice Peter issued is here at once.", { where: "br" });
   }],
-  ["One ID, and the kill switch", "Who did what? And how do you stop an agent?", async () => {
+  ["One ID, all the way", "Who did what? For every agent, at every step.", async () => {
     const p = await as("peter", "/trail"); await seen(id(p, "trail-agent-booking-assistant"), "the ID trail"); await id(p, "trail-agent-booking-assistant").click(); await wait(900);
     await say(p, "trail", "Accountability", "One agent ID, all the way", "The ID that ThunderID gave the agent is in its token, at the gateway, in the audit log and in its traces.", { target: p.locator(".chain, .trail").first(), where: "br" });
     await id(p, "probe").click(); if (await seen(id(p, "verdict"), "the refusal", 60000)) { await p.waitForTimeout(900); await say(p, "probe", "It tries anyway", "403: only a person can do this", "The agent just tried to confirm a booking, with its real token. The backend refused, and logged it.", { target: id(p, "verdict"), where: "bl" }); }
     await amp.bringToFront(); await amp.goto(PROJECT.replace(/\/agents$/, "")); await settled(amp, "Booking assistant"); await say(amp, "amp-agents", "Choreo Labs Agent Manager", "Four agents, built from Git", "Agent Manager builds them, runs them, and puts guardrails and a budget in front of the language model.", { where: "br" });
     await amp.goto(`${PROJECT}/nordvik-booking-assistant/environment/default/observability/traces`); const row = amp.locator("tbody tr").filter({ hasText: /chat/i }).first();
     if (await seen(row, "a trace of the conversation", 45000)) { await settled(amp); await row.click(); await seen(amp.getByText(/invoke_agent/), "the trace"); await settled(amp); await seen(amp.getByText("agent-booking-assistant").last(), "the agent's ID in the trace"); await say(amp, "amp-trace", "Traces", "Every step of Erik's question", "Model calls, tool calls, time and tokens. The trace carries the agent's ID, and its number is the one in Nordvik's audit log.", { target: amp.getByText("agent-booking-assistant").last(), where: "bl" }); }
+  }],
+  ["Are the answers good? And the kill switch", "Every conversation can be scored, and every agent can be stopped.", async () => {
+    const VIEW = `${PROJECT}/nordvik-booking-assistant/environment/default/evaluation/monitor/view/nordvik-booking-assistant-quality`;
+    await amp.bringToFront(); if (scoring && !scoring.done) await Promise.race([scoring.end, amp.waitForTimeout(60000)]); if (scoring?.done && !scoring.ok) problem("the evaluation did not finish: see .state/evaluate.log");
+    await amp.goto(VIEW); await settled(amp, "Evaluation Summary"); await wait(1200); if (await amp.getByText("No evaluation data").count()) problem("there are no scores yet: run infra/amp/setup.sh evaluate after a conversation");
+    await say(amp, "amp-scores", "Evaluators", "Seven checks on every conversation", "<b>Five fixed rules</b>, two of them Nordvik's own: every amount must come from a tool, and an agent never says that something is decided. <b>Two LLM judges</b>: is it grounded in facts, and does it follow its instructions?", { where: "bl" });
     await amp.goto(`${PROJECT}/nordvik-booking-assistant/deployment`); await settled(amp, "Suspend"); const off = amp.getByRole("button", { name: "Suspend", exact: true }).first();
     // Shown and explained, never clicked
     if (await seen(off, "the Suspend switch")) await say(amp, "suspend", "Kill switch", "Suspend stops an agent at once", "If an agent misbehaves, one click here takes it offline. It answers nobody and calls no tool. <b>Nothing else stops:</b> the portal, the other agents and all bookings go on. Its settings and traces stay, and Resume brings it back. We leave it on today.", { target: off, where: "bl" });
@@ -150,7 +159,7 @@ try {
   await slide(start, "opening", { kicker: "Nordvik Maskinuthyrning · Choreo Labs", title: "Four agents that do the legwork. People who decide.", body: "A machine rental company, from request to invoice.<span><b>ThunderID</b> for people and agents. <b>Choreo Labs Agent Manager</b> builds, runs and limits the agents. <b>Choreo Labs API Platform Gateway</b> guards every call. Written in <b>Ballerina</b>.</span><span><b>Nothing here is real:</b> companies, people and machines are made up.</span>", hold: Number(env.DEMO_START_HOLD ?? 15) * 1000 });
   let on = start;
   for (const [i, [title, body, run]] of PARTS.entries()) { if (ONLY && !ONLY.includes(i + 1)) continue; mark("part", `Part ${i + 1}: ${title}`); console.log(`▶ ${clock((Date.now() - t0) / 1000)} Part ${i + 1}: ${title}`); await slide(on, `part-${i + 1}`, { kicker: `Part ${i + 1} of ${PARTS.length}`, title, body }); await run(); on = await context.pages().reduce(async (a, p) => (await p.evaluate(() => document.visibilityState === "visible" && document.hasFocus()).catch(() => false)) ? p : a, Promise.resolve(on)); }
-  mark("closing", "Closing"); await slide(on, "closing", { kicker: "Nordvik Maskinuthyrning · a fictional company", title: "Agents propose. People decide.", body: "Every agent has its own identity, its own limits and a record of every step, and one switch turns it off.<span>All of it ran in Kubernetes on one laptop, except the language model.</span><span>Thank you for watching.</span>", hold: Number(env.DEMO_HOLD ?? 5) * 1000 });
+  mark("closing", "Closing"); await slide(on, "closing", { kicker: "Nordvik Maskinuthyrning · a fictional company", title: "Agents propose. People decide.", body: "<b>The use case:</b> a machine rental company gets requests, quotes, transports and damage to handle every day. Four AI agents do the preparation, so its people can spend their time on customers and decisions.<span><b>For the customer:</b> say what the job is, and get the right machines and a clear price.</span><span><b>For the depot:</b> quotes, routes, damage reports and invoices are ready to check, not to write.</span><span><b>For the business:</b> every agent has its own identity, limits, scores and record, and one switch turns it off.</span><span>All of it ran in Kubernetes on one laptop, except the language model.</span><span><b>Thank you for watching!</b></span>", hold: Number(env.DEMO_HOLD ?? 5) * 1000 });
 } catch (e) { problem(`stopped: ${e.stack?.split("\n").slice(0, 3).join(" ") ?? e}`); if (SHOTS) for (const [i, p] of context.pages().entries()) await p.screenshot({ path: `${SHOTS}/error-${i}.png`, timeout: 5000 }).catch(() => {}); }
 const took = (Date.now() - t0) / 1000; await win.close(); console.log(`\nLength ${clock(took)}. YouTube chapters: ${LIST}`);
 if (problems.length) { console.log(`${problems.length} problem(s):`); problems.forEach((p) => console.log(`  ✗ ${p}`)); process.exit(1); } console.log("✓ The whole demo went through without problems.");

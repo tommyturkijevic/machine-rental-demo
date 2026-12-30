@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Choreo Labs Agent Manager configuration for the Nordvik demo. Safe to repeat. Touches only project "nordvik" and things named nordvik-*.
 Agent Manager builds four agents from this repository's folder agents/nordvik-agent on GitHub; only their settings differ.
-usage: infra/amp/setup.sh [all|provider|agents|guardrails|ready|restore|pause|resume|remove]"""
+usage: infra/amp/setup.sh [all|provider|agents|guardrails|ready|restore|pause|resume|evaluators|evaluate|remove]"""
 import concurrent.futures as cf, hashlib, json, os, pathlib, re, subprocess, sys, tarfile, tempfile, threading, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]; os.chdir(ROOT); CTX, ENV, STATE = os.environ["CTX"], ROOT / ".env", ROOT / ".state"
@@ -19,6 +19,8 @@ def state(**kv):
     STATE.mkdir(exist_ok=True); f = STATE / "amp.json"; s = json.loads(f.read_text()) if f.exists() else {}
     if kv: s.update(kv); f.write_text(json.dumps(s, indent=1)); f.chmod(0o600)
     return s
+sys.path.insert(0, str(ROOT / "infra/amp")); sys.dont_write_bytecode = True
+from evaluators import CUSTOM, EVALUATORS
 LOCK = threading.Lock()
 def keep(name, s):
     with LOCK: state(**{name: s})
@@ -167,6 +169,35 @@ def guardrails():
         api(path, "PUT", {"envMappings": {"default": {"providerName": PROVIDER, "configuration": {"policies": policies, "resilience": {"timeout": "120s"}}}}})
         names = [p["name"] for p in api(path)["envMappings"]["default"]["configuration"]["policies"]]
     say("guardrails on every agent's model route: " + ", ".join(names))
+def evaluators():
+    have = {e["identifier"] for e in items(api("/orgs/{org}/evaluators?limit=100"), "evaluators")}
+    for ident, name, about, src in CUSTOM:
+        b = {"displayName": name, "description": about, "source": src.strip() + "\n", "configSchema": [], "tags": ["nordvik", "rule-based"]}
+        api(f"/orgs/{{org}}/evaluators/custom/{ident}", "PUT", b) if ident in have else api("/orgs/{org}/evaluators/custom", "POST", {**b, "identifier": ident, "type": "code", "level": "trace"})
+    for n in AGENTS:
+        if api(M(n), ok404=True) is None:
+            api(A(n) + "/monitors", "POST", {"name": n + "-quality", "displayName": "Quality and rules", "description": "Fixed rules and two LLM judges on every conversation. Runs on demand.", "type": "future", "environmentName": "default", "samplingRate": 1.0,
+                "intervalMinutes": 5, "llmProvider": {"providerName": PROVIDER}, "evaluators": EVALUATORS})
+            api(M(n) + "/stop", "POST")
+    say(f"{len(EVALUATORS)} evaluators for every agent, two of them Nordvik's own")
+M = lambda name: f"{A(name)}/monitors/{name}-quality"
+def runs(name): return items(api(M(name) + "/runs?limit=20"), "runs")
+def evaluate():
+    """Scores the conversations since the last time: `setup.sh evaluate [agent]`. The monitors run only while this command runs, so nothing is spent when nobody asks."""
+    names = [n for n in AGENTS if len(sys.argv) < 3 or n == sys.argv[2]] or stop("no such agent"); old = {n: {r["id"] for r in runs(n)} for n in names}; left = set(names); tries = dict.fromkeys(names, 0)
+    try:
+        for n in names: api(M(n) + "/start", "POST")
+        end = time.time() + 900
+        while left and time.time() < end:
+            time.sleep(5)
+            for n in sorted(left):
+                new = [r for r in runs(n) if r["id"] not in old[n]]
+                if any(r["status"] in ("success", "succeeded", "completed") for r in new): left.discard(n); say(f"{n} is scored")
+                elif len([r for r in new if r["status"] in ("failed", "error")]) > tries[n]:      # a run sometimes fails to start; the next one takes over
+                    tries[n] += 1; api(M(n) + "/stop", "POST"); api(M(n) + "/start", "POST")
+    finally:
+        for n in names: api(M(n) + "/stop", "POST")
+    if left: stop("not scored: " + ", ".join(sorted(left)))
 def ready():
     for n in range(240):      # up to 12 minutes: Kubernetes hands out the agents' secrets one by one, and other demos can have thousands in the queue
         if n == 20: print("  the agents wait for their secrets from Agent Manager; this can take some minutes", flush=True)
@@ -187,12 +218,15 @@ def switch(state_, unless, word):
     if done: say(f"{done} agents {word} in Agent Manager")
 def pause():
     """What the Suspend switch on an agent's Deploy page does: the agent stops, its settings, keys and traces stay."""
+    for n in AGENTS:
+        if (api(M(n), ok404=True) or {}).get("status") == "Active": api(M(n) + "/stop", "POST")      # left running by an interrupted `evaluate`
     switch("Undeploy", ("suspended", "not-deployed"), "suspended")
 def resume(): switch("Active", ("active", "in-progress", "not-deployed", "failed"), "resumed")
 def remove():
     """Deletes what this script created in Agent Manager."""
     restore()
-    for n in AGENTS: api(A(n), "DELETE", ok404=True)
+    for n in AGENTS: api(M(n), "DELETE", ok404=True); api(A(n), "DELETE", ok404=True)
+    for e in CUSTOM: api("/orgs/{org}/evaluators/custom/" + e[0], "DELETE", ok404=True)
     p = api(f"/orgs/{{org}}/llm-providers/{PROVIDER}", ok404=True)      # what the gateway still holds of a deleted provider blocks the next one, so it stays, without the key
     if p: api(f"/orgs/{{org}}/llm-providers/{p['uuid']}", "PUT", provider_body("removed")); print(f"  the model provider {PROVIDER} stays, without the OpenRouter key")
     for _ in range(40):
@@ -204,7 +238,7 @@ def remove():
 
 what = sys.argv[1] if len(sys.argv) > 1 else "all"
 if what in AGENTS: login(); agent(what); sys.exit()
-if what not in ("all", "provider", "agents", "guardrails", "ready", "restore", "pause", "resume", "remove", "egress"): sys.exit(__doc__)
+if what not in ("all", "provider", "agents", "guardrails", "ready", "restore", "pause", "resume", "remove", "egress", "evaluators", "evaluate"): sys.exit(__doc__)
 login()
-if what == "all": restore(); provider(); resume(); agents(); guardrails(); ready()
+if what == "all": restore(); provider(); resume(); agents(); guardrails(); evaluators(); ready()
 else: globals()[what]()

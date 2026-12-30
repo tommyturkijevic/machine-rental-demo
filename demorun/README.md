@@ -13,9 +13,12 @@ Chrome opens, signs in to Agent Manager, and shows a title card that stands stil
 | 5 | The route planner proposes, Peter dispatches, Karim sees his day |
 | 6 | Damage after a return: the agent proposes a charge, Peter lowers it and issues the invoice |
 | 7 | Service that is due, and the customer's costs |
-| 8 | One agent ID all the way, a refused attempt (403), the trace in Agent Manager, and the **Suspend** switch |
+| 8 | One agent ID all the way: a refused attempt (403) and the trace in Agent Manager |
+| 9 | The evaluators' scores for the booking assistant, and the **Suspend** switch |
 
 The Suspend switch is an instant kill switch for one agent. The walkthrough points at it and explains it. **It never clicks it.**
+
+The scores are real and new: after part 2 the script starts `infra/amp/setup.sh evaluate nordvik-booking-assistant`, which scores Erik's conversation while the demo goes on. If it is not ready in part 9, the script waits up to a minute and then shows the scores so far.
 
 | Setting | Meaning |
 |---|---|
