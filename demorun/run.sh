@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Recorded walkthrough of the Nordvik demo, about 12 minutes. One command:
+# Recorded walkthrough of the Nordvik demo, about 7 minutes. One command:
 #   demorun/run.sh
 # Options (environment): DEMO_SPEED=1.25 (higher is slower) · DEMO_START_HOLD=15 still seconds on the title card · DEMO_HOLD=5 still seconds at the end ·
 #   DEMO_WIDTH=1920 (window width) · DEMO_RESET=0 (keep the data) · DEMO_PARTS=5,8 (only these parts) · DEMO_HEADLESS=1 and DEMO_SHOTS=<folder> (rehearsal)

@@ -2,7 +2,7 @@
 
     demorun/run.sh
 
-Chrome opens, signs in to Agent Manager, and shows a title card that stands still for 15 seconds: start your screen recording then. The demo plays by itself, about 12 minutes, with notes on screen. Every run starts from fresh example data, and the agents answer live.
+Chrome opens, signs in to Agent Manager, and shows a title card that stands still for 15 seconds: start your screen recording then. The demo plays by itself, about 7 minutes, with notes on screen. Every run starts from fresh example data, and the agents answer live.
 
 | Part | What it shows |
 |---|---|
