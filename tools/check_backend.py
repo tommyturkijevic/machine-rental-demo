@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks the business rules through the API gateway with real sign-ins. It books and decides things, so reseed afterwards: ./up.sh --reseed"""
-import concurrent.futures as cf, datetime as dt, json, pathlib, sys, urllib.request
+import time, concurrent.futures as cf, datetime as dt, json, pathlib, sys, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); from nordvik import call, user_token, obo_token
 bad = 0
 def ok(name, cond, got=""):
@@ -56,8 +56,9 @@ if "--no-mcp" not in sys.argv:
     ok("MCP: a person's own token is refused", refused(tool(T["erik"], "searchCatalog", {}), "for agents"))
     r = tool("agent-booking-assistant", "proposeBookingRequest", {"modelIds": ["elverk-6-kva"], "fromDate": str(MON), "toDate": str(FRI), "projectId": "PRJ-BYGG-1", "costCentreId": "byggpartner-vast-CC-410"}); d = val(r); ok("MCP: the assistant prepares a request", "bookingId" in d, r)
     ok("…the depot does not see it until Erik sends it", d.get("bookingId") not in [x["id"] for x in c("johan", "GET", "/bookings")[1]])
+    early = cf.ThreadPoolExecutor(1); first = early.submit(tool, "agent-damage-triage", "proposeDamageCharge", {"damageReportId": "DR-2027-0019"}); time.sleep(1)      # an agent may send the charge before its assessment is saved
     r = tool("agent-damage-triage", "draftDamageAssessment", {"damageReportId": "DR-2027-0019", "severity": "MINOR", "likelyCause": "Sten eller betongkant vid schakt", "estimatedCost": 3200, "proposedCharge": 2850}); ok("MCP: damage assessed", val(r).get("status") == "ASSESSED", r)
-    r = tool("agent-damage-triage", "proposeDamageCharge", {"damageReportId": "DR-2027-0019"}); ap = val(r).get("approvalId"); ok("MCP: charge proposed, nothing charged", bool(ap), r)
+    r = first.result(); ap = val(r).get("approvalId"); ok("MCP: charge sent before the assessment was saved: it waits, then is proposed; nothing charged", bool(ap), r)
     s, r = c("johan", "POST", f"/approvals/{ap}/approve", {}); ok("Johan may not decide a damage charge", s == 404, r)
     s, r = c("peter", "POST", f"/approvals/{ap}/approve", {"value": 2500}); ok("Peter approves 2 500 kr instead", s in (200, 201) and r["approval"]["edited"] and r["approval"]["status"] == "APPROVED", r)
     s, r = c("peter", "GET", "/invoices/INV-2027-0318"); ok("invoice: 9 464 + 2 366 = 11 830 kr", (r["net"], r["vat"], r["gross"]) == (9464, 2366, 11830), r)

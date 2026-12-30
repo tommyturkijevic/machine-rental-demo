@@ -165,6 +165,14 @@ isolated function proposeSend(Person p, string id, string? why = ()) returns Obj
 isolated function proposeCharge(Person p, string id) returns Obj|error {
     check need(p, "propose.damage_charge", id, "damage:assess");
     Obj d = check damage(p, id);
+    // An agent can call several tools in the same moment. Its assessment may still be on the way: give it some seconds.
+    foreach int _ in 0 ..< 20 {
+        if p.agent is () || d["status"] != "REPORTED" {
+            break;
+        }
+        runtime:sleep(0.4);
+        d = check damage(p, id);
+    }
     if d["status"] != "ASSESSED" && d["status"] != "CHARGE_PROPOSED" {
         return refuse(409, "STATE", "Assess the damage first.");
     }

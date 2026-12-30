@@ -120,6 +120,9 @@ const PARTS = [
     const s = await as("sara", "/damage/DR-2027-0019"); await seen(id(s, "triage"), "the damage report"); await say(s, "damage", "Sara, service technician", "Before and after", "Photos, meter hours and fuel from check-out and check-in, side by side.", { where: "br" });
     await agent(s, (n) => n === 1 ? id(s, "triage").click() : ask(s, "Assess DR-2027-0019, draft the charge and the work order."), () => id(last(s), "made-WO"), () => say(s, "triaging", "Damage agent", "It compares and suggests", "Severity, likely cause, repair estimate, a charge and a work order.", { where: "bl" })); await close(s);
     const p = await as("peter", "/approvals"); const c = p.locator(".approval", { hasText: "DR-2027-0019" }).first();
+    if (!await c.waitFor({ timeout: 9000 }).then(() => true, () => false)) {      // a language model can skip a step: ask once more
+      console.log("  … no charge yet, asking the damage agent again"); await s.bringToFront(); await agent(s, () => ask(s, "Propose the damage charge for DR-2027-0019."), () => last(s)); await close(s); await p.bringToFront(); await p.reload();
+    }
     if (await seen(c, "the damage charge")) { await say(p, "charge", "People decide", "Peter lowers the charge", "The agent proposed 2 850 kr. Peter knows the customer and says 2 500.", { target: c, where: "br" }); await id(c, "ap-edit").click(); await id(c, "ap-value").fill("2500"); await wait(700); await snap(p, "edited"); await id(c, "ap-approve").click(); await wait(1600); }
     await go(p, "/invoices/INV-2027-0318"); if (await seen(id(p, "issue"), "the invoice")) { await say(p, "invoice", "Invoice draft", "The lines are already there", "Rent, fuel and the 2 500 kr Peter decided. He issues it.", { where: "bl" }); await id(p, "issue").click(); await wait(1300); }
   }],
