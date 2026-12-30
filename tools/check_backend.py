@@ -72,6 +72,11 @@ if "--no-mcp" not in sys.argv:
         cards = {a["objectId"]: a for a in c("peter", "GET", "/approvals")[1] if a["action"] == "ROUTE_DISPATCH"}
         mixed += set(cards) != set(pair) or any(i not in json.dumps(a["proposal"]["title"]) for i, a in cards.items())
     ok("two proposals at once, 8 times: two approvals, each for its own route", mixed == 0, mixed)
+    heavy = max(jobs, key=lambda j: j["weightKg"] if j["kind"] == "DELIVERY" else 0)["id"]; rest = [i for i in ids if i != heavy]      # the heaviest load on the smaller vehicle, stops in the wrong order
+    r = val(tool("agent-logistics-planner", "draftRoutePlan", {**plan, "vehicleIds": ["NV-TR-02", "NV-TR-01"], "jobIdLists": [",".join([heavy] + rest[:3][::-1]), ",".join(rest[3:][::-1])]}))
+    ok("a badly drafted plan: heaviest load on the largest vehicle, stops in time order, no conflicts", len(r) == 2 and all(not [x for x in y["conflicts"] if x["type"] != "MACHINE"] for y in r), r)
+    everything = [i for i in ids]; r = val(tool("agent-logistics-planner", "draftRoutePlan", {**plan, "driverSubs": ["nordvik-karim"], "vehicleIds": ["NV-TR-02"], "jobIdLists": [",".join(everything)]}))
+    ok("an agent cannot propose a route that is too heavy", refused(tool("agent-logistics-planner", "proposeDispatchRoute", {"routeId": r[0]["id"]}), "cannot be proposed"), r)
     r = tool("agent-logistics-planner", "draftRoutePlan", plan); rt = val(r)
     s, r = c("johan", "POST", f"/routes/{rt[0]['id']}/dispatch"); ok("Johan may not dispatch", s == 403, r)
     s, r = c("peter", "POST", f"/routes/{rt[0]['id']}/dispatch"); ok("Peter dispatches", s in (200, 201) and r["status"] == "DISPATCHED", r)

@@ -181,14 +181,14 @@ service mcpv2:StreamableHttpService /mcp on mcpListener {
     # Drivers and vehicles at the depot, with capacity.
     remote isolated function listDriversAndVehicles(@http:Header {name: "Authorization"} string? auth = (), @http:Header {name: "X-Trace-Id"} string? trace = ()) returns json|error => fleet(check tool(auth, trace, "listDriversAndVehicles", "logistics:read"), ());
 
-    # Saves proposed routes for a date, replacing earlier drafts. Give one entry per route in driverSubs, vehicleIds and jobIdLists; a job id list is the ids in stop order, separated by commas. Every open job must be on exactly one route. Returns arrival times and conflicts.
+    # Saves proposed routes for a date, replacing earlier drafts. The stops are put in the order of their time windows, and the heaviest load gets the largest of the chosen vehicles. Give one entry per route in driverSubs, vehicleIds and jobIdLists; a job id list is the ids in stop order, separated by commas. Every open job must be on exactly one route. Returns arrival times and conflicts.
     remote isolated function draftRoutePlan(string date, string[] driverSubs, string[] vehicleIds, string[] jobIdLists, @http:Header {name: "Authorization"} string? auth = (), @http:Header {name: "X-Trace-Id"} string? trace = ()) returns json|error {
         Person p = check tool(auth, trace, "draftRoutePlan", "logistics:plan", date);
         if driverSubs.length() != vehicleIds.length() || driverSubs.length() != jobIdLists.length() || driverSubs.length() == 0 {
             return refuse(422, "ROUTES", "Give the same number of drivers, vehicles and job lists.");
         }
         RoutePlan[] plan = from int k in 0 ..< driverSubs.length() select {driverSub: driverSubs[k], vehicleId: vehicleIds[k], jobIds: from string j in re `\s*,\s*`.split(jobIdLists[k].trim()) where j != "" select j};
-        json[] saved = check (check planRoutes(p, date, plan, ())).ensureType();
+        json[] saved = check (check planRoutes(p, date, check tidy(p, date, plan), ())).ensureType();
         return briefs(saved);
     }
 

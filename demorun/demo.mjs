@@ -96,8 +96,8 @@ const PARTS = [
     const j = await as("johan", `/requests/${booking}`); await seen(id(j, "agent-quote"), "the request at the depot");
     await agent(j, (n) => n === 1 ? id(j, "agent-quote").click() : ask(j, `Draft a quote for ${booking} with add-ons that suit the job.`), () => id(last(j), "made-Q"), () => say(j, "quoting", "Quote agent", "Extras that fit the job", "It looks at the machines and at what the customer rented before.", { where: "bl" }));
     quote = (await id(last(j), "made-Q").innerText().catch(() => "")).match(/Q-\d{4}-\d{4}/)?.[0]; await go(j, `/quotes/${quote}`); await close(j); await seen(id(j, "send-quote"), "the quote");
-    const w = id(j, "extra-waiver").first(); if (await w.count() && await w.getAttribute("aria-pressed") !== "true") { await w.click(); await wait(1200); }
-    await say(j, "quote", "Johan edits", "The agent drafts, Johan owns the quote", "He adds the damage waiver. Up to 10 % discount is his to give; more than that goes to the branch manager.", { where: "br" });
+    const w = id(j, "extra-waiver").first(), adds = await w.count() && await w.getAttribute("aria-pressed") !== "true"; if (adds) { await w.click(); await wait(1200); }
+    await say(j, "quote", "Johan edits", "The agent drafts, Johan owns the quote", `${adds ? "He adds the damage waiver." : "He checks the lines and the extras."} Up to 10 % discount is his to give; more than that goes to the branch manager.`, { where: "br" });
     await id(j, "send-quote").click(); await wait(1500);
     const m = await context.newPage(); await m.goto(MAIL); const mail = m.getByText(new RegExp(quote ?? "Q-")); if (await seen(mail, "the quote email", 15000)) { await mail.first().click(); await wait(900); } await say(m, "mail", "Mailpit", "The quote is on its way", "All mail in this demo stays on this laptop.", { where: "br", ms: 2800 });
     const a = await as("anna", `/quotes/${quote}`); await seen(id(a, "accept"), "the quote for Anna"); await say(a, "anna-quote", "Anna, company admin", "The customer accepts", "Anna sees the price, the extras and why they were suggested.", { where: "br" }); await id(a, "accept").click(); await wait(1300); await m.close();
@@ -110,12 +110,12 @@ const PARTS = [
   }],
   ["Tomorrow's routes", "Seven deliveries and pickups, two drivers, fixed time windows.", async () => {
     const p = await as("peter", "/dispatch"); await seen(id(p, "plan"), "the dispatch board");
-    await agent(p, (n) => n === 1 ? id(p, "plan").click() : ask(p, "Plan tomorrow's routes and propose them for dispatch."), () => p.locator("[data-testid^=route-]"), () => say(p, "planning", "Route planner", "It proposes routes that fit", "Load, driving time and time windows are checked by the backend.", { where: "bl" }));
+    await agent(p, (n) => n === 1 ? id(p, "plan").click() : ask(p, "Plan tomorrow's routes and propose them for dispatch."), () => p.locator("[data-testid^=route-] [data-testid=ap-approve]").nth(1), () => say(p, "planning", "Route planner", "It proposes routes that fit", "Load, driving time and time windows are checked by the backend.", { where: "bl" }));
     await close(p); await say(p, "routes", "Proposed", "Two routes, no conflicts", "Nothing leaves the yard until a person dispatches it.", { where: "br" });
     const route = p.locator("[data-testid^=route-]", { hasText: "Karim Haddad" }).first(), send = route.locator("[data-testid=ap-approve], [data-testid^=dispatch-]").first();
     if (await seen(send, "Karim's route", 8000)) { await say(p, "dispatch", "Peter decides", "He dispatches Karim's route", "He can move stops between drivers first.", { target: send, where: "bl", ms: 3200 }); await send.click(); await wait(1600); }
-    const k = await as("karim", "/today"); await seen(k.locator(".drive-stops li").nth(3), "Karim's four stops"); await say(k, "driver", "Karim, driver", "His day, made for a phone", "The route Peter just dispatched: stops in order, with times and what to unload.", { where: "bl" });
-    if (await seen(id(k, "sign"), "the signature field")) { await id(k, "sign").fill("Erik Sandberg"); await wait(500); await id(k, "complete").click(); await wait(1500); await say(k, "signed", "Delivered", "Signed on site", "The booking is on rent from now on.", { where: "bl", ms: 2800 }); }
+    const k = await as("karim", "/today"); await seen(k.locator(".drive-stops li").first(), "Karim's stops"); await say(k, "driver", "Karim, driver", "His day, made for a phone", "The route Peter just dispatched: stops in order, with times and what to unload.", { where: "bl" });
+    if (await seen(id(k, "sign"), "the signature field")) { await id(k, "sign").fill(/Byggpartner/.test(await k.locator(".drive-stops li").first().innerText()) ? "Erik Sandberg" : "Platschefen"); await wait(500); await id(k, "complete").click(); await wait(1500); await say(k, "signed", "Delivered", "Signed on site", "The booking is on rent from now on.", { where: "bl", ms: 2800 }); }
   }],
   ["Damage after a return", "An excavator comes back with a bent bucket edge and 30 % fuel.", async () => {
     const s = await as("sara", "/damage/DR-2027-0019"); await seen(id(s, "triage"), "the damage report"); await say(s, "damage", "Sara, service technician", "Before and after", "Photos, meter hours and fuel from check-out and check-in, side by side.", { where: "br" });
@@ -124,7 +124,8 @@ const PARTS = [
     if (!await c.waitFor({ timeout: 9000 }).then(() => true, () => false)) {      // a language model can skip a step: ask once more
       console.log("  … no charge yet, asking the damage agent again"); await s.bringToFront(); await agent(s, () => ask(s, "Propose the damage charge for DR-2027-0019."), () => last(s)); await close(s); await p.bringToFront(); await p.reload();
     }
-    if (await seen(c, "the damage charge")) { await say(p, "charge", "People decide", "Peter lowers the charge", "The agent proposed 2 850 kr. Peter knows the customer and says 2 500.", { target: c, where: "br" }); await id(c, "ap-edit").click(); await id(c, "ap-value").fill("2500"); await wait(700); await snap(p, "edited"); await id(c, "ap-approve").click(); await wait(1600); }
+    if (await seen(c, "the damage charge")) { const sum = (await c.locator(".to").first().innerText()).match(/[\d\s\u00a0\u202f]*\d\s*kr/)?.[0].trim(); if (!/2\s?850/.test(sum ?? "")) problem(`the agent proposed ${sum}, not 2 850 kr`);
+      await say(p, "charge", "People decide", "Peter decides the charge", `The agent proposed ${sum ?? "a charge"}. Peter knows the customer and says 2 500.`, { target: c, where: "br" }); await id(c, "ap-edit").click(); await id(c, "ap-value").fill("2500"); await wait(700); await snap(p, "edited"); await id(c, "ap-approve").click(); await wait(1600); }
     await go(p, "/invoices/INV-2027-0318"); if (await seen(id(p, "issue"), "the invoice")) { await say(p, "invoice", "Invoice draft", "The lines are already there", "Rent, fuel and the 2 500 kr Peter decided. He issues it.", { where: "bl" }); await id(p, "issue").click(); await wait(1300); }
   }],
   ["Service, and the customer's costs", "Machines past their service hours, and what the customer sees.", async () => {

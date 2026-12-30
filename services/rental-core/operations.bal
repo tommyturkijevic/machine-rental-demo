@@ -521,6 +521,39 @@ isolated function planRoutes(Person p, string date, RoutePlan[] plan, string? de
     return out;
 }
 
+// Fixed rules for what a language model gets wrong now and then: stops in the order of their time windows, and the heaviest load on the largest vehicle.
+isolated function tidy(Person p, string date, RoutePlan[] plan) returns RoutePlan[]|error {
+    if !isDate(date) {
+        return plan;
+    }
+    map<Obj> known = {};
+    foreach json j in check jobs(p, date, ()) {
+        Obj o = check j.ensureType();
+        known[str(o, "id")] = o;
+    }
+    map<decimal> capacity = {};
+    foreach json v in check rows(`SELECT id, capacity_kg FROM rental.vehicle`) {
+        Obj o = check v.ensureType();
+        capacity[str(o, "id")] = num(o["capacityKg"]);
+    }
+    [decimal, int][] loads = [];
+    foreach int k in 0 ..< plan.length() {
+        decimal kg = 0;
+        foreach string id in plan[k].jobIds {
+            Obj o = known[id] ?: {};
+            kg += o["kind"] == "DELIVERY" ? num(o["weightKg"]) : 0d;
+        }
+        loads.push([kg, k]);
+    }
+    string[] vehicles = from RoutePlan r in plan let decimal c = capacity[r.vehicleId] ?: 0d order by c descending select r.vehicleId;
+    int[] heaviest = from [decimal, int] [kg, k] in loads order by kg descending select k;
+    RoutePlan[] out = from RoutePlan r in plan select {driverSub: r.driverSub, vehicleId: r.vehicleId, jobIds: from string id in r.jobIds let string at = str(known[id] ?: {}, "windowStart") order by at select id};
+    foreach int n in 0 ..< heaviest.length() {
+        out[heaviest[n]].vehicleId = vehicles[n];
+    }
+    return out;
+}
+
 isolated function putStops(string id, string[] jobIds) returns error? {
     foreach int k in 0 ..< jobIds.length() {
         _ = check run(`UPDATE rental.transport_job SET route_id = ${id}, stop_order = ${k + 1}, status = 'SCHEDULED' WHERE id = ${jobIds[k]}`);

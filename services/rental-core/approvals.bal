@@ -202,6 +202,11 @@ isolated function proposeDispatch(Person p, string id) returns Obj|error {
     if ["DRAFT", "PROPOSED"].indexOf(str(r, "status")) is () {
         return refuse(409, "STATE", id + " is already dispatched.");
     }
+    // An agent may not even propose a route that is too heavy or too late. A machine that is not ready is for people to solve.
+    string[] broken = from json c in <json[]>check r["conflicts"].ensureType() let json kind = check c.'type where p.agent is string && kind != "MACHINE" select (check c.message).toString();
+    if broken.length() > 0 {
+        return refuse(409, "CONFLICT", string `${id} cannot be proposed: ${string:'join(" ", ...broken)} Move jobs to the other route with draftRoutePlan, then propose the new routes.`);
+    }
     _ = check run(`UPDATE rental.route SET status = 'PROPOSED' WHERE id = ${id}`);
     json[] stops = check r["stops"].ensureType();
     json[] bad = check r["conflicts"].ensureType();
