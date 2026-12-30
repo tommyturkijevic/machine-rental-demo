@@ -6,10 +6,17 @@
 | Put the example data back to the start | `./up.sh --reseed` |
 | Run every check, with live model calls | `./up.sh --verify` (reseeds afterwards) |
 | Play the recorded walkthrough | `demorun/run.sh` |
+| Score the agents' latest conversations | `infra/amp/setup.sh evaluate`, or with one agent's name |
 | Check quickly before a demo | `python3 tools/ready.py` |
 | Stop Nordvik, keep its data | `./down.sh` |
 | Also stop the VM, and every demo in it | `./down.sh --vm` |
 | Delete Nordvik for good | `./down.sh --purge` (asks first) |
+
+## Evaluators
+
+Every agent has the monitor "Quality and rules" in Agent Manager, with seven evaluators. Two are Nordvik's own and use no language model: amounts come from the tools, and an agent never says that something is decided. Three are built-in rules: no personal ID numbers, an answer within 60 seconds, no endless loops. Two are LLM judges: grounded in facts, and follows its instructions. They are defined in `infra/amp/evaluators.py`.
+
+A monitor runs only while `setup.sh evaluate` runs, so "Suspended" is its normal state. A run covers the last few minutes and takes about four, so start it soon after a conversation. The reason for a score is in Agent Manager: open the monitor, then "View all traces".
 
 ## Another laptop
 

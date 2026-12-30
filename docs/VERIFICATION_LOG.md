@@ -43,6 +43,34 @@
 |---|---|---|
 | Chats were missing in Agent Manager's trace list | `rental-core` sent a made-up parent span, so the traces had no root | The agent reports its own trace ID, and the audit log uses it |
 | The booking assistant said that nothing was free | The model gave a machine name as the category and got an empty list | The search accepts that, and "no match" is an explained error |
+| Two agents' proposals at the same moment got mixed up | Both took the same approval number | Numbers are taken and used in one step |
+| The route agent proposed an overloaded truck | The model divided the stops | Fixed rules tidy every plan, and an agent cannot propose one that is over capacity or outside a time window |
+| Cards of the walkthrough were missing in a recording | Under automation every browser tab says that it is visible, so the card went to a hidden tab | The script keeps track of the front tab itself |
 | Kubernetes evicted pods | Two agent builds at once filled the shared disk | `up.sh` checks the free space before each build |
 
 ## Checks
+
+Results of 2026-12-30, on an M1 Pro Mac with 32 GB and an 18 GB VM that also holds other demos.
+
+| Check | Result |
+|---|---|
+| Readiness (`tools/ready.py`) | 10 of 10 |
+| Scope, approvals and business rules (`tools/check_backend.py`) | 66 of 66 |
+| Agent ID from token to audit log and trace, four agents | 20 of 20 |
+| Live conversations with all four agents, and a refused action (403) | pass |
+| `down.sh`, then `up.sh`, twice | the data was the same; down 4 s, up 1 to 5 minutes |
+| Whole walkthrough at recording speed, without a window | 2 of 2, 7:38 and 7:47 |
+| Whole walkthrough after the fix for the cards, fast, without a window | 1 of 1 |
+| Parts 8, 9 and the closing card in a real window, photographed from the screen | all visible |
+| Secret scan before every push | clean |
+
+Evaluators, one conversation for each agent:
+
+| Agent | Follows its instructions (LLM judge) | The other six |
+|---|---|---|
+| Booking assistant | 75 % | 100 % |
+| Quote and upsell | 25 % | 100 % |
+| Damage and maintenance triage | 75 % | 100 % |
+| Logistics planner | 100 % | 100 %; the amounts rule was skipped |
+
+Still open: the reason for the quote agent's 25 % has not been looked into. A Mac with 24 GB has not been tested.

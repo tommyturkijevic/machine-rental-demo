@@ -27,7 +27,7 @@ A fully local demo of a Swedish machine and equipment rental business, **Nordvik
 - the normal rental business end to end: catalog, depots and availability, quotes, bookings, contracts, delivery and pickup, check-out and check-in with condition photos and meter hours, damage reports, service and downtime, invoicing, and customer accounts with credit limits;
 - **ThunderID** organizations: the rental company, its depots, and customer companies;
 - the **Choreo Labs API Platform Gateway** (standalone) in front of Ballerina services that serve REST and MCP tools;
-- **four AI agents** hosted in **Choreo Labs Agent Manager**, each with its own ThunderID agent identity, guardrails, traces, and human approval before any consequential action;
+- **four AI agents** hosted in **Choreo Labs Agent Manager**, each with its own ThunderID agent identity, guardrails, traces, evaluators, and human approval before any consequential action;
 - Swedish example data (Faker `sv_SE`), Mailpit as the local mail catcher, and an English UI with an SV/EN switch.
 
 **Branding rule:** the demo shows only Choreo Labs product names and the Nordvik brand. No former company name appears anywhere in the UI, docs, code, config or scripts.
@@ -66,7 +66,7 @@ Logo idea: a rounded square in navy with a teal excavator-arm / "N" monogram and
 | `schemas/rental-api.openapi.yaml` | OpenAPI 3.1 for the portal REST API, plus the MCP tool list (`x-mcp-tools`) |
 | `SEEDING_SPEC.md` | ThunderID org tree, roles, users, agents, and Swedish Postgres seed data |
 | `DEMO_SCRIPT.md` | Demo story and run-of-show (about 20 minutes) |
-| `MEMORY_BUDGET.md` | Per-component memory estimate and the 15–18 GB target |
+| `MEMORY_BUDGET.md` | Measured memory, and the estimates before the build |
 | `OPEN_ITEMS.md` | Unverified items and decisions Tommy may want to change |
 | `DIAGRAM_BRIEF.md` | What Drawer should draw (4 diagrams) |
 | `UX_BRIEF.md` | Screens and flows Pixel should wireframe |

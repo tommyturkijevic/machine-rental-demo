@@ -1,6 +1,21 @@
 # MEMORY_BUDGET.md: Nordvik machine rental demo
 
-Estimates carried over from the dental lab partner portal plan (same stack). `*` = estimate. Measure on the Mac in Phase 9 and record in `docs/RESOURCES.md`.
+## Measured
+
+2026-12-30, on an M1 Pro Mac with 32 GB, during a walkthrough (`kubectl top`).
+
+| What | Memory |
+|---|---|
+| Nordvik without its agents | 452 MiB (`rental-core` 249, Postgres 68, gateway 83, Mailpit 28, ThunderID 17, portal 7) |
+| Four agents | 777 MiB, about 195 each |
+| Agent Manager, Kubernetes' own pods and the other demos in the cluster | 6,444 MiB |
+| VM: used / available / total | 12,395 / 5,550 / 17,946 MiB |
+
+Nordvik needs about 1.2 GiB, less than the estimate below. A Mac with 24 GB has not been tested.
+
+## Estimates before the build
+
+Carried over from the dental lab partner portal plan (same stack). `*` = estimate.
 
 | Component | Request | Limit | Expected RSS |
 |---|---|---|---|
