@@ -379,7 +379,7 @@ isolated function own(Person p, string customerId) returns Person|error {
 
 isolated function customers(Person p) returns json[]|error => rows(`SELECT c.id, c.name, c.org_number, c.credit_limit, a.discount_pct, e.open_invoices, e.confirmed_bookings, e.deposits, e.open_invoices + e.confirmed_bookings + e.deposits AS exposure, (SELECT count(*) FROM rental.booking b WHERE b.customer_id = c.id AND b.status IN ('ON_RENT','RETURN_DUE')) AS on_rent,
         (SELECT count(*) FROM rental.invoice i WHERE i.customer_id = c.id AND i.status = 'OVERDUE') AS overdue FROM rental.customer_company c JOIN rental.exposure e ON e.customer_id = c.id LEFT JOIN rental.price_agreement a ON a.id = c.price_agreement_id
-    WHERE (${p.depotId}::text IS NULL OR EXISTS (SELECT 1 FROM rental.customer_depot d WHERE d.customer_id = c.id AND d.depot_id = ${p.depotId})) ORDER BY exposure / c.credit_limit DESC`);
+    WHERE (${p.depotId}::text IS NULL OR EXISTS (SELECT 1 FROM rental.customer_depot d WHERE d.customer_id = c.id AND d.depot_id = ${p.depotId})) ORDER BY (e.open_invoices + e.confirmed_bookings + e.deposits) / c.credit_limit DESC`);
 
 isolated function customer(Person p, string id) returns Obj|error {
     if p.customerId is string && p.customerId != id {
@@ -388,7 +388,7 @@ isolated function customer(Person p, string id) returns Obj|error {
     }
     Obj c = {};
     if p.customerId is string {
-        c = check one(`SELECT c.id, c.name, c.org_number, c.billing_email, c.payment_terms_days, a.discount_pct FROM rental.customer_company c LEFT JOIN rental.price_agreement a ON a.id = c.price_agreement_id WHERE c.id = ${id}`, "customer");
+        c = check one(`SELECT c.id, c.name, c.org_number, c.billing_email, c.payment_terms_days, c.credit_limit, a.discount_pct, e.open_invoices, e.confirmed_bookings, e.deposits, e.open_invoices + e.confirmed_bookings + e.deposits AS exposure FROM rental.customer_company c JOIN rental.exposure e ON e.customer_id = c.id LEFT JOIN rental.price_agreement a ON a.id = c.price_agreement_id WHERE c.id = ${id}`, "customer");
     } else {
         foreach json x in check customers(p) {
             if check x.id == id {
@@ -411,5 +411,5 @@ isolated function projects(Person p, string id) returns json|error {
         check audit(p, "project.read", "customer", id, "DENIED");
         return refuse(404, "NOT_FOUND", id + " not found");
     }
-    return {projects: check rows(`SELECT id, name, site_address, city, zone FROM rental.project WHERE customer_id = ${id} AND active ORDER BY id`), costCentres: check rows(`SELECT id, code, name FROM rental.cost_centre WHERE customer_id = ${id} AND active ORDER BY code`)};
+    return {projects: check rows(`SELECT id, name, site_address, city, zone FROM rental.project WHERE customer_id = ${id} AND active ORDER BY id`), costCentres: check rows(`SELECT id, code, name FROM rental.cost_centre WHERE customer_id = ${id} ORDER BY code`)};
 }

@@ -66,6 +66,9 @@ isolated function models(Person p, string? category, string? depot, string? text
 }
 
 isolated function model(string id) returns Obj|error {
+    if (check rows(`SELECT 1 AS n FROM rental.machine_model WHERE id = ${id}`)).length() == 0 {
+        return refuse(404, "NOT_FOUND", string `There is no model with the id "${id}". This says nothing about availability. Take the id from searchCatalog and try again.`);
+    }
     Obj m = check one(`SELECT m.*, c.name_en AS category_en, c.name_sv AS category_sv FROM rental.machine_model m JOIN rental.category c ON c.id = m.category_id WHERE m.id = ${id}`, "model");
     m["addonList"] = check rows(`SELECT * FROM rental.addon WHERE id = ANY(${list(m["addons"])}) ORDER BY price DESC`);
     return m;

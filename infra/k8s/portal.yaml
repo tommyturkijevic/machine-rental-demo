@@ -1,0 +1,34 @@
+# The portal: one static build behind nginx. /rental/v1 on the same host goes to the API gateway (gateway.yaml).
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: portal, namespace: rental-portal, labels: { app: portal } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: portal } }
+  template:
+    metadata: { labels: { app: portal } }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: web
+          image: nordvik/portal:dev
+          imagePullPolicy: Never
+          ports: [{ containerPort: 8080, name: http }]
+          securityContext: { allowPrivilegeEscalation: false, runAsNonRoot: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 5m, memory: 16Mi }, limits: { cpu: 500m, memory: 64Mi } }
+          readinessProbe: { httpGet: { path: /, port: http }, periodSeconds: 3 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: portal, namespace: rental-portal }
+spec: { selector: { app: portal }, ports: [{ port: 8080, targetPort: http }] }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: { name: portal, namespace: rental-portal }
+spec:
+  parentRefs: [{ group: gateway.networking.k8s.io, kind: Gateway, name: gateway-default, namespace: openchoreo-control-plane }]
+  hostnames: [portal.nordvik.localhost]
+  rules:
+    - matches: [{ path: { type: PathPrefix, value: / } }]
+      backendRefs: [{ name: portal, port: 8080 }]

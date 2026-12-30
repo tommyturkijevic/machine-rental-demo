@@ -2,7 +2,7 @@
 """Choreo Labs Agent Manager configuration for the Nordvik demo. Safe to repeat. Touches only project "nordvik" and things named nordvik-*.
 Agent Manager builds four agents from this repository's folder agents/nordvik-agent on GitHub; only their settings differ.
 usage: infra/amp/setup.sh [all|provider|agents|guardrails|ready|restore|remove]"""
-import concurrent.futures as cf, hashlib, json, os, pathlib, re, subprocess, sys, tarfile, tempfile, time, urllib.request
+import concurrent.futures as cf, hashlib, json, os, pathlib, re, subprocess, sys, tarfile, tempfile, threading, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]; os.chdir(ROOT); CTX, ENV, STATE = os.environ["CTX"], ROOT / ".env", ROOT / ".state"
 AMCTL = ROOT / "infra/amp/bin/amctl"; PROJECT, PROVIDER, FOLDER = "nordvik", "nordvik-openrouter", "agents/nordvik-agent"
@@ -19,6 +19,9 @@ def state(**kv):
     STATE.mkdir(exist_ok=True); f = STATE / "amp.json"; s = json.loads(f.read_text()) if f.exists() else {}
     if kv: s.update(kv); f.write_text(json.dumps(s, indent=1)); f.chmod(0o600)
     return s
+LOCK = threading.Lock()
+def keep(name, s):
+    with LOCK: state(**{name: s})
 def sh(*a, **k): return subprocess.run(a, capture_output=True, text=True, **k)
 def kubectl(*a, **k): return sh("kubectl", "--context", CTX, *a, **k)
 def say(s): print(f"\033[32m✓\033[0m {s}", flush=True)
@@ -31,6 +34,7 @@ def api(path, method="GET", body=None, ok404=False, tries=24):
         if r.returncode == 0: return json.loads(r.stdout) if r.stdout.strip() else {}
         text = r.stdout + r.stderr
         if re.search(r"\b404\b|not found", text, re.I) and ok404: return None
+        if "INVALID_TOKEN" in text and n < 3: login(); continue      # the session ran out during a long build
         if not re.search(r"\b(500|502|503|504)\b|timeout|EOF|refused|reset", text, re.I): break
         time.sleep(5)
     stop(f"Agent Manager: {method} {path}: {text.strip()[:600]}")
@@ -119,16 +123,16 @@ def agent(name):
         if r.returncode: stop(f"{name}: " + (r.stderr or r.stdout)[:400])
         done = finish(name, before)
     if not done: stop(f"{name}: the build failed. Log: infra/amp/bin/amctl agent build logs {name} --project {PROJECT}")
+    s = {**s, "commit": commit, "build": done}; keep(name, s)      # at once: a problem further on must not cost a new build
     api(A(name) + "/deploy-settings", "PUT", {"environmentName": "default", "resilienceTimeoutSeconds": 170})
-    size = {"replicas": 1, "autoScaling": {"enabled": False, "minReplicas": 1, "maxReplicas": 1}, "resources": {"requests": {"cpu": "25m", "memory": "192Mi"}, "limits": {"cpu": "1", "memory": "512Mi"}}}
+    size = {"replicas": 1, "autoScaling": {"enabled": False, "minReplicas": 1, "maxReplicas": 1}, "resources": {"requests": {"cpu": "25m", "memory": "192Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}}}
     if api(A(name) + "/resource-configs?environment=default").get("resources") != size["resources"]: api(A(name) + "/resource-configs?environment=default", "PUT", size)
     if not s.get("key"): s["key"] = api(A(name) + "/environments/default/api-keys", "POST", {"displayName": f"rental-core-{int(time.time())}"})["apiKey"]
-    return name, {**s, "commit": commit, "build": done}
+    keep(name, s)
 def agents():
     """The first agent alone; the others when its build has shown that the source is good, two at a time to spare the machine."""
-    names = list(AGENTS); state(**dict([agent(names[0])]))
-    with cf.ThreadPoolExecutor(2) as ex:
-        for n, s in ex.map(agent, names[1:]): state(**{n: s})
+    names = list(AGENTS); agent(names[0])
+    for n in names[1:]: agent(n)      # one build at a time: two together can fill the disk of the VM, and then Kubernetes evicts pods
     keys = STATE / "agent-keys.json"; keys.write_text(json.dumps({AGENTS[n][0]: state()[n]["key"] for n in names})); keys.chmod(0o600)
     egress(); say(f"4 agents built from {FOLDER}@{source()[2][:7]}")
 def egress():
