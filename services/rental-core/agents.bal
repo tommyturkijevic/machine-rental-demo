@@ -22,11 +22,11 @@ isolated function askAgent(Person p, string token, string id, string path, map<j
         return refuse(403, "FORBIDDEN", "This agent is not for your role.");
     }
     map<json> keys = check (check agentKeys.fromJsonString()).ensureType();
-    string trace = re `-`.replaceAll(uuid:createType4AsString(), "");
+    string asked = re `-`.replaceAll(uuid:createType4AsString(), "");
     string name = "nordvik-" + id.substring(6);
     string base = re `\{agent\}`.replaceAll(agentUrl, name);
     http:Client 'client = check new (base, timeout = 170, httpVersion = http:HTTP_1_1);
-    http:Response|error r = 'client->post((agentUrl.includes("{agent}") ? "" : "/" + name) + path, body, {"Host": agentHost, "X-API-Key": str(keys, id), "X-Agent-Key": agentSharedKey, "X-User-Token": token, "X-Trace-Id": trace, "traceparent": string `00-${trace}-${trace.substring(0, 16)}-01`});
+    http:Response|error r = 'client->post((agentUrl.includes("{agent}") ? "" : "/" + name) + path, body, {"Host": agentHost, "X-API-Key": str(keys, id), "X-Agent-Key": agentSharedKey, "X-User-Token": token, "X-Trace-Id": asked});
     if r is error || r.statusCode >= 500 || r.statusCode == 404 || r.statusCode == 401 {
         log:printWarn(string `${id} did not answer: ${r is error ? r.message() : r.statusCode.toString()}`);
         return refuse(503, "AGENT_AWAY", "The assistant is not available right now. Everything else works, and nothing was changed.");
@@ -36,6 +36,8 @@ isolated function askAgent(Person p, string token, string id, string path, map<j
         return refuse(422, "AGENT_REFUSED", answer is map<json> && answer["message"] is string ? str(answer, "message") : "The assistant could not answer that.");
     }
     Obj out = check answer.ensureType();
+    // The id of the agent's own trace in Agent Manager; its tool calls carry the same one into the audit log
+    string trace = out["traceId"] is string ? str(out, "traceId") : asked;
     out["traceId"] = trace;
     out["agentId"] = id;
     // What the agent really did, from the audit log and not from what the model says it did

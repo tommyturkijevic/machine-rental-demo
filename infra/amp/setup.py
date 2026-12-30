@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Choreo Labs Agent Manager configuration for the Nordvik demo. Safe to repeat. Touches only project "nordvik" and things named nordvik-*.
 Agent Manager builds four agents from this repository's folder agents/nordvik-agent on GitHub; only their settings differ.
-usage: infra/amp/setup.sh [all|provider|agents|guardrails|ready|restore|remove]"""
+usage: infra/amp/setup.sh [all|provider|agents|guardrails|ready|restore|pause|resume|remove]"""
 import concurrent.futures as cf, hashlib, json, os, pathlib, re, subprocess, sys, tarfile, tempfile, threading, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]; os.chdir(ROOT); CTX, ENV, STATE = os.environ["CTX"], ROOT / ".env", ROOT / ".state"
@@ -106,11 +106,20 @@ def finish(name, before, minutes=15):
         if re.search("complet|succe", s, re.I): return mine
         time.sleep(5)
     return None
+def room(need=12):
+    """A build takes about 4 GB for a moment, and Kubernetes evicts pods, of every demo in the VM, when less than 8 GB are free. So wait, or stop."""
+    for _ in range(18):
+        r = sh("docker", "exec", CTX + "-server-0", "df", "-Pk", "/var/lib/kubelet")
+        if r.returncode: return
+        free = int(r.stdout.splitlines()[-1].split()[3]) / 1048576
+        if free >= need: return
+        time.sleep(10)
+    stop(f"only {free:.0f} GB free in the VM, a build needs {need}. docs/RUNBOOK.md, 'Disk', says how to make room")
 def agent(name):
     cid, profile, secret, title, about = AGENTS[name]; url, branch, commit = source(); s = state().get(name, {})
     have = api(A(name), ok404=True); done = None
     if not have:
-        api(f"/orgs/{{org}}/projects/{PROJECT}/agents", "POST", {"name": name, "displayName": title, "description": f"{about} ThunderID client_id: {cid}",
+        room(); api(f"/orgs/{{org}}/projects/{PROJECT}/agents", "POST", {"name": name, "displayName": title, "description": f"{about} ThunderID client_id: {cid}",
             "agentType": {"type": "agent-api", "subType": "custom-api"}, "build": {"type": "docker", "docker": {"dockerfilePath": "/Dockerfile"}},
             "provisioning": {"type": "internal", "repository": {"url": url, "branch": branch, "appPath": "/" + FOLDER}},
             "inputInterface": {"type": "HTTP", "port": 8000, "basePath": "/", "schema": {"path": "/openapi.yaml"}}, "configurations": {"env": variables(cid, profile, secret)},
@@ -119,6 +128,7 @@ def agent(name):
     elif s.get("commit") == commit: done = s["build"]
     for _ in range(2):          # a build can fail on a download: try again
         if done: break
+        room()
         before = {b["buildName"] for b in builds(name)}; r = sh(str(AMCTL), "agent", "build", "create", name, "--project", PROJECT, "--commit", commit)
         if r.returncode: stop(f"{name}: " + (r.stderr or r.stdout)[:400])
         done = finish(name, before)
@@ -130,9 +140,9 @@ def agent(name):
     if not s.get("key"): s["key"] = api(A(name) + "/environments/default/api-keys", "POST", {"displayName": f"rental-core-{int(time.time())}"})["apiKey"]
     keep(name, s)
 def agents():
-    """The first agent alone; the others when its build has shown that the source is good, two at a time to spare the machine."""
-    names = list(AGENTS); agent(names[0])
-    for n in names[1:]: agent(n)      # one build at a time: two together can fill the disk of the VM, and then Kubernetes evicts pods
+    """One after another."""
+    names = list(AGENTS)
+    for n in names: agent(n)      # one build at a time: two together can fill the disk of the VM, and then Kubernetes evicts pods
     keys = STATE / "agent-keys.json"; keys.write_text(json.dumps({AGENTS[n][0]: state()[n]["key"] for n in names})); keys.chmod(0o600)
     egress(); say(f"4 agents built from {FOLDER}@{source()[2][:7]}")
 def egress():
@@ -154,6 +164,20 @@ def ready():
         if set(AGENTS) <= up: say("4 agents run in Agent Manager (http://console.amp.localhost:8080)"); return
         time.sleep(3)
     stop("not running: " + ", ".join(sorted(set(AGENTS) - up)))
+def status(name):
+    r = sh(str(AMCTL), "agent", "status", name, "--project", PROJECT, "--json")
+    try: return next((e["status"] for e in json.loads(r.stdout)["data"]["environments"] if e["name"] == "default"), "")
+    except (ValueError, KeyError): return ""
+def switch(state_, unless, word):
+    done = 0
+    for n in AGENTS:
+        now = status(n)
+        if now and now not in unless: api(A(n) + "/deployments/state", "POST", {"environment": "default", "state": state_}); done += 1
+    if done: say(f"{done} agents {word} in Agent Manager")
+def pause():
+    """What the Suspend switch on an agent's Deploy page does: the agent stops, its settings, keys and traces stay."""
+    switch("Undeploy", ("suspended", "not-deployed"), "suspended")
+def resume(): switch("Active", ("active", "in-progress", "not-deployed", "failed"), "resumed")
 def remove():
     """Deletes what this script created in Agent Manager."""
     restore()
@@ -168,7 +192,8 @@ def remove():
     say("removed from Agent Manager")
 
 what = sys.argv[1] if len(sys.argv) > 1 else "all"
-if what not in ("all", "provider", "agents", "guardrails", "ready", "restore", "remove", "egress"): sys.exit(__doc__)
+if what in AGENTS: login(); agent(what); sys.exit()
+if what not in ("all", "provider", "agents", "guardrails", "ready", "restore", "pause", "resume", "remove", "egress"): sys.exit(__doc__)
 login()
-if what == "all": restore(); provider(); agents(); guardrails(); ready()
+if what == "all": restore(); provider(); resume(); agents(); guardrails(); ready()
 else: globals()[what]()

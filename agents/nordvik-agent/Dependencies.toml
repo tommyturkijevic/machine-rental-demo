@@ -357,6 +357,10 @@ version = "1.8.0"
 dependencies = [
 	{org = "ballerina", name = "jballerina.java"}
 ]
+modules = [
+	{org = "ballerina", packageName = "observe", moduleName = "observe"},
+	{org = "ballerina", packageName = "observe", moduleName = "observe.mockextension"}
+]
 
 [[package]]
 org = "ballerina"
@@ -532,6 +536,7 @@ dependencies = [
 	{org = "ballerina", name = "lang.runtime"},
 	{org = "ballerina", name = "log"},
 	{org = "ballerina", name = "mcp"},
+	{org = "ballerina", name = "observe"},
 	{org = "ballerina", name = "otel"},
 	{org = "ballerina", name = "time"},
 	{org = "ballerina", name = "url"},

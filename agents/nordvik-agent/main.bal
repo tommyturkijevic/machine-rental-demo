@@ -4,6 +4,7 @@ import ballerina/ai;
 import ballerina/http;
 import ballerina/lang.runtime;
 import ballerina/log;
+import ballerina/observe;
 import ballerina/time;
 import ballerinax/ai.openai;
 import ballerinax/amp as _;
@@ -57,7 +58,8 @@ service / on new http:Listener(8000, timeout = 180) {
     resource function get health() returns json => {status: "ok", agentId, profile};
 
     resource function post chat(ChatRequest q, @http:Header {name: "X-Agent-Key"} string key, @http:Header {name: "X-User-Token"} string userToken, @http:Header {name: "X-Trace-Id"} string trace) returns json|http:Response|error {
-        ai:Context|error ctx = person(key, userToken, trace);
+        string traceId = traced(trace);
+        ai:Context|error ctx = person(key, userToken, traceId);
         if ctx is error {
             log:printWarn("refused: " + ctx.message());
             return problem(403, "The agent may not act for this person.");
@@ -72,15 +74,15 @@ service / on new http:Listener(8000, timeout = 180) {
             out = r is ai:Trace ? r.output : r;
         }
         if out is ai:ChatAssistantMessage {
-            return {reply: out.content ?: "", agentId};
+            return {reply: out.content ?: "", agentId, traceId};
         }
         error? cause = out.cause();
         string why = (out.message() + " " + out.detail().toString() + " " + (cause is error ? cause.toString() : "")).toLowerAscii();
         if why.includes("422") || why.includes("guardrail") {
-            return {reply: q.lang == "sv" ? "Stoppat av Agent Managers skyddsregler. Inget har ändrats." : "Stopped by Agent Manager's guardrails. Nothing was changed.", agentId, blocked: "guardrail"};
+            return {reply: q.lang == "sv" ? "Stoppat av Agent Managers skyddsregler. Inget har ändrats." : "Stopped by Agent Manager's guardrails. Nothing was changed.", agentId, traceId, blocked: "guardrail"};
         }
         if why.includes("429") || why.includes("rate limit") {
-            return {reply: q.lang == "sv" ? "Assistenten har använt timmens budget. Försök igen senare." : "The assistant has used its budget for this hour. Try again later.", agentId, blocked: "budget"};
+            return {reply: q.lang == "sv" ? "Assistenten har använt timmens budget. Försök igen senare." : "The assistant has used its budget for this hour. Try again later.", agentId, traceId, blocked: "budget"};
         }
         log:printError("agent run failed", out);
         return problem(500, "The agent run failed.");
@@ -88,7 +90,8 @@ service / on new http:Listener(8000, timeout = 180) {
 
     // For the audit view: the agent really tries to confirm a booking, with the token it would use. rental-core has to refuse.
     resource function post probe(record {string bookingId;} b, @http:Header {name: "X-Agent-Key"} string key, @http:Header {name: "X-User-Token"} string userToken, @http:Header {name: "X-Trace-Id"} string trace) returns json|http:Response|error {
-        ai:Context|error ctx = person(key, userToken, trace);
+        string traceId = traced(trace);
+        ai:Context|error ctx = person(key, userToken, traceId);
         if ctx is error {
             log:printWarn("refused: " + ctx.message());
             return problem(403, "The agent may not act for this person.");
@@ -97,8 +100,8 @@ service / on new http:Listener(8000, timeout = 180) {
             return problem(422, "Not a booking number.");
         }
         string token = check ctx.getWithType("token");
-        http:Response r = check nordvik->post(string `/rental/v1/bookings/${b.bookingId}/confirm`, {}, {"Authorization": "Bearer " + token, "X-Trace-Id": trace});
-        return {agentId, attempted: "POST /bookings/" + b.bookingId + "/confirm", status: r.statusCode, answer: check r.getJsonPayload()};
+        http:Response r = check nordvik->post(string `/rental/v1/bookings/${b.bookingId}/confirm`, {}, {"Authorization": "Bearer " + token, "X-Trace-Id": traceId});
+        return {agentId, traceId, attempted: "POST /bookings/" + b.bookingId + "/confirm", status: r.statusCode, answer: check r.getJsonPayload()};
     }
 }
 
@@ -114,6 +117,16 @@ isolated function person(string key, string userToken, string trace) returns ai:
     ctx.set("trace", trace);
     log:printInfo("acting for a person", agent = agentId, onBehalfOf = who, trace = trace);
     return ctx;
+}
+
+// One id for the audit log and for Agent Manager's trace: that of the trace this request is recorded in. The caller's id counts only when tracing is off.
+isolated function traced(string asked) returns string {
+    string id = observe:getSpanContext()["traceId"] ?: "";
+    error? tagged = observe:addTagToSpan("nordvik.agent.id", agentId);
+    if tagged is error {
+        log:printDebug("no span to tag");
+    }
+    return id.matches(re `0*`) ? asked : id;
 }
 
 isolated function day(time:Utc now, int plus) returns string => time:utcToString(time:utcAddSeconds(now, plus * 86400)).substring(0, 10);
