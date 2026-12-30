@@ -104,7 +104,7 @@ isolated function photo(Person p, string id) returns byte[]|error {
     _ = check inspection(p, str(f, "inspectionId"));
     string path = str(f, "filePath");
     string full = path.startsWith("seed/") ? seedPhotoDir + path.substring(4) : photoDir + path.substring(6);
-    return check file:test(full, file:EXISTS) ? io:fileReadBytes(full) : refuse(404, "NOT_FOUND", "photo not found");
+    return check file:test(full, file:EXISTS) ? io:fileReadBytes(full) : refuse(404, "NOT_FOUND", "Photo not found");
 }
 
 // ── Damage ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -239,7 +239,7 @@ isolated function invoice(Person p, string id) returns Obj|error {
         LEFT JOIN rental.project pr ON pr.id = i.project_id LEFT JOIN rental.cost_centre k ON k.id = i.cost_centre_id LEFT JOIN rental.app_user u ON u.sub = i.approved_by_sub WHERE i.id = ${id}`, "invoice " + id);
     check inScope(p, opt(i, "depotId"), opt(i, "customerId"), "invoice.read", id);
     if p.customerId is string && i["status"] == "DRAFT" {
-        return refuse(404, "NOT_FOUND", "invoice not found");
+        return refuse(404, "NOT_FOUND", "Invoice not found");
     }
     i["lines"] = check rows(`SELECT line_type, description, quantity, unit_price, amount, unit_id FROM rental.invoice_line WHERE invoice_id = ${id} ORDER BY id`);
     i["openDamage"] = check rows(`SELECT id, status, proposed_charge FROM rental.damage_report WHERE booking_id = ${opt(i, "bookingId")} AND status IN ('REPORTED','ASSESSED','CHARGE_PROPOSED')`);

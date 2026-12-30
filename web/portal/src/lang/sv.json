@@ -666,5 +666,10 @@
  "err.centre": "Välj ett kostnadsställe.",
  "err.meter": "Lägre än senaste avläsningen ({n} h). Kontrollera mätaren.",
  "err.photo": "Fotot laddades inte. Försök igen.",
- "dr.h1.1": "{n} stopp"
+ "dr.h1.1": "{n} stopp",
+ "ac.onrent.1": "{n} pågående uthyrning",
+ "ac.overdue.n.1": "{n} förfallen faktura",
+ "tr.rows.1": "{n} loggrad",
+ "tr.count.1": "{n} åtgärd, {d} nekade",
+ "as.did.1": "Slog upp {n} sak"
 }

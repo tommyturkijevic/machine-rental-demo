@@ -41,7 +41,7 @@ isolated function maybe(sql:ParameterizedQuery q) returns Obj?|error {
 
 isolated function one(sql:ParameterizedQuery q, string what) returns Obj|error {
     Obj? r = check maybe(q);
-    return r ?: refuse(404, "NOT_FOUND", what + " not found");
+    return r ?: refuse(404, "NOT_FOUND", what.substring(0, 1).toUpperAscii() + what.substring(1) + " not found");
 }
 
 isolated function run(sql:ParameterizedQuery q) returns int|error {

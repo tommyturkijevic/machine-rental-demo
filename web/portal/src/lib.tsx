@@ -17,7 +17,7 @@ export const setLang = (l: Lang) => { localStorage.setItem("nordvik.lang", l); d
 export const useLang = () => language.use();
 export const lang = () => language.get();
 export const has = (k: string) => k in en;
-export function t(k: string, v: R = {}) { return (TEXT[language.get()][k] ?? (en as Record<string, string>)[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => String(v[n] ?? "")); }
+export function t(k: string, v: R = {}) { if (v.n === 1 && k + ".1" in en) k += ".1"; return (TEXT[language.get()][k] ?? (en as Record<string, string>)[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => String(v[n] ?? "")); }
 export const two = (o: R | undefined | null, k = "") => (k ? o?.[k + (lang() === "sv" ? "Sv" : "En")] : o?.[lang()]) ?? "";
 
 // ── Formats: Swedish time, spaces between thousands ───────────────────────────────────────────────────────────────────────

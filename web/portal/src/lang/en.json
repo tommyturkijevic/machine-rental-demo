@@ -666,5 +666,10 @@
  "err.centre": "Choose a cost centre.",
  "err.meter": "Lower than the last reading ({n} h). Check the meter.",
  "err.photo": "The photo did not load. Try again.",
- "dr.h1.1": "{n} stop"
+ "dr.h1.1": "{n} stop",
+ "ac.onrent.1": "{n} rental running",
+ "ac.overdue.n.1": "{n} overdue invoice",
+ "tr.rows.1": "{n} log row",
+ "tr.count.1": "{n} action, {d} refused",
+ "as.did.1": "Looked up {n} thing"
 }

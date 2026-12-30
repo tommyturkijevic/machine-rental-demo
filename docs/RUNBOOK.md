@@ -20,7 +20,7 @@ The VM gets 18 GB, which leaves about 6 GB for macOS and the browser on a 24 GB 
 
 ## Disk
 
-An agent build takes some GB for a moment. Below about 8 GB free, Kubernetes evicts pods of every demo in the VM and starts nothing new until the space has been back for five minutes. So the agents are built one at a time, and `up.sh` waits for 12 GB before each build.
+An agent build takes some GB for a moment. Below about 8 GB free, Kubernetes evicts pods of every demo in the VM and starts nothing new until the space has been back for five minutes. So `up.sh` waits for 12 GB before each build, and builds two agents at a time only with 20 GB or more.
 
 See what is there:
 

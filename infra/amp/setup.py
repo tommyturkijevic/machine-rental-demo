@@ -106,15 +106,15 @@ def finish(name, before, minutes=15):
         if re.search("complet|succe", s, re.I): return mine
         time.sleep(5)
     return None
+def free():
+    """GB free in the VM; a large number when that cannot be measured."""
+    r = sh("docker", "exec", CTX + "-server-0", "df", "-Pk", "/var/lib/kubelet"); return 999 if r.returncode else int(r.stdout.splitlines()[-1].split()[3]) / 1048576
 def room(need=12):
     """A build takes about 4 GB for a moment, and Kubernetes evicts pods, of every demo in the VM, when less than 8 GB are free. So wait, or stop."""
     for _ in range(18):
-        r = sh("docker", "exec", CTX + "-server-0", "df", "-Pk", "/var/lib/kubelet")
-        if r.returncode: return
-        free = int(r.stdout.splitlines()[-1].split()[3]) / 1048576
-        if free >= need: return
+        if free() >= need: return
         time.sleep(10)
-    stop(f"only {free:.0f} GB free in the VM, a build needs {need}. docs/RUNBOOK.md, 'Disk', says how to make room")
+    stop(f"only {free():.0f} GB free in the VM, a build needs {need}. docs/RUNBOOK.md, 'Disk', says how to make room")
 def agent(name):
     cid, profile, secret, title, about = AGENTS[name]; url, branch, commit = source(); s = state().get(name, {})
     have = api(A(name), ok404=True); done = None
@@ -140,9 +140,8 @@ def agent(name):
     if not s.get("key"): s["key"] = api(A(name) + "/environments/default/api-keys", "POST", {"displayName": f"rental-core-{int(time.time())}"})["apiKey"]
     keep(name, s)
 def agents():
-    """One after another."""
-    names = list(AGENTS)
-    for n in names: agent(n)      # one build at a time: two together can fill the disk of the VM, and then Kubernetes evicts pods
+        names = list(AGENTS)
+    with cf.ThreadPoolExecutor(2 if free() >= 20 else 1) as ex: list(ex.map(agent, names))      # two together only when the disk has room for both
     keys = STATE / "agent-keys.json"; keys.write_text(json.dumps({AGENTS[n][0]: state()[n]["key"] for n in names})); keys.chmod(0o600)
     egress(); say(f"4 agents built from {FOLDER}@{source()[2][:7]}")
 def egress():

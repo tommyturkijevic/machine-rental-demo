@@ -44,7 +44,7 @@ async function as(who, path, first = false) {
   let p = people[who];
   if (!p) {
     await context.clearCookies({ domain: "id.nordvik.localhost" }); p = people[who] = await context.newPage(); if (!HEADLESS) await win.place(p); await p.goto(PORTAL);
-    await seen(id(p, `persona-${who}`), "the start page"); if (first) await say(p, "landing", "One portal", "Everyone starts here", "Customers and staff use the same app. What they see depends on who they are.", { where: "br" });
+    await seen(id(p, `persona-${who}`), "the start page"); if (first) await say(p, "landing", "One portal", "Everyone starts here", "Customers and staff use the same app. What they see depends on who they are.", { where: "tr" });
     await id(p, `persona-${who}`).click(); const pw = p.locator("input[type=password]"); await pw.waitFor({ timeout: 30000 });
     if (first) await say(p, "login", "ThunderID", "Sign-in, organizations and roles", "ThunderID knows Erik, his company and his role. The portal and the API get this from his token.", { where: "br" });
     await p.locator("input[name=username], input[type=text]").first().fill(who); await pw.fill(PW); await p.keyboard.press("Enter");
