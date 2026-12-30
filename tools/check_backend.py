@@ -47,9 +47,9 @@ def val(r):
     try: return json.loads(r["content"][0]["text"])
     except Exception: return r
 if "--no-mcp" not in sys.argv:
-    r = tool("agent-booking-assistant", "searchCatalog", {"text": "saxlift"}); ok("MCP: the assistant finds lifts", not r.get("isError") and len(val(r)) >= 2, r)
-    r = tool("agent-booking-assistant", "searchCatalog", {"category": "minigrävare"}); ok("MCP: a machine name given as the category still finds it", not r.get("isError") and len(val(r)) == 2, r)
-    r = tool("agent-booking-assistant", "searchCatalog", {"text": "scissor lift"}); ok("MCP: English words find Swedish names", not r.get("isError") and len(val(r)) == 3, r)
+    r = tool("agent-booking-assistant", "searchCatalog", {"text": "saxlift"}); ok("MCP: the assistant finds lifts", not r.get("isError") and len(val(r)["models"]) >= 2 and val(r)["smallest"] == "saxlift-8-m", r)
+    r = tool("agent-booking-assistant", "searchCatalog", {"category": "minigrävare"}); ok("MCP: a machine name given as the category still finds it", not r.get("isError") and len(val(r)["models"]) == 2, r)
+    r = tool("agent-booking-assistant", "searchCatalog", {"text": "scissor lift"}); ok("MCP: English words find Swedish names", not r.get("isError") and len(val(r)["models"]) == 3, r)
     ok("MCP: no match is an explained error, not an empty list", refused(tool("agent-booking-assistant", "searchCatalog", {"text": "rymdraket"}), "says nothing about availability"))
     ok("MCP: a tool of another agent is refused", refused(tool("agent-booking-assistant", "draftDamageAssessment", {"damageReportId": "DR-2027-0019", "severity": "MINOR", "likelyCause": "x", "estimatedCost": 1, "proposedCharge": 1}), "people decide"))
     ok("MCP: another company's booking is refused", refused(tool("agent-booking-assistant", "getBookingStatus", {"bookingId": "B-2027-000125"}), "not found"))

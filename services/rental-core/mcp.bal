@@ -42,7 +42,7 @@ service mcpv2:StreamableHttpService /mcp on mcpListener {
         if found.length() == 0 {
             return refuse(404, "NO_MATCH", string `No model matches "${(text + " " + category).trim()}". This says nothing about availability. Search again with text = one Swedish word (minigrävare, saxlift, vibratorplatta, elverk), or category = one of excavators, lifts, compactors, generators, scaffolding, small-tools.`);
         }
-        return each(found, "id", "name", "manufacturer", "categoryId", "dailyRate", "weeklyRate", "requiredCertificate", "specs");
+        return {smallest: check found[0].id, hint: "Sorted smallest first. Take the smallest, unless the person asked for a bigger one or named a size.", models: each(found, "id", "name", "manufacturer", "categoryId", "dailyRate", "weeklyRate", "requiredCertificate", "specs")};
     }
 
     # Specifications, rates, deposit, required certificate and add-ons of one model.
@@ -86,7 +86,7 @@ service mcpv2:StreamableHttpService /mcp on mcpListener {
     remote isolated function proposeBookingRequest(string[] modelIds, string fromDate, string toDate, string projectId, string costCentreId, boolean delivery = true, string[] addOnIds = [], boolean damageWaiver = false, string notes = "", @http:Header {name: "Authorization"} string? auth = (), @http:Header {name: "X-Trace-Id"} string? trace = ()) returns json|error {
         Person p = check tool(auth, trace, "proposeBookingRequest", "booking:request");
         Obj b = check createBooking(p, {'from: fromDate, to: toDate, lines: lines(modelIds), projectId, costCentreId, delivery, addons: addOnIds, waiver: damageWaiver, notes: notes == "" ? () : notes}, false);
-        return {bookingId: b["id"], net: b["net"], deposit: b["deposit"], project: b["project"], costCentre: b["costCentre"], note: "Prepared. The customer has to review and send it."};
+        return {bookingId: b["id"], machines: from string id in modelIds select str(check model(id), "name"), netExclVat: b["net"], deposit: b["deposit"], project: b["project"], costCentre: b["costCentre"], note: "Prepared. The customer has to review and send it. Tell them exactly these machines and this total."};
     }
 
     # Asks the depot to confirm a request that the customer has already sent.

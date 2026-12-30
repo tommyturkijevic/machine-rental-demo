@@ -89,3 +89,4 @@ a { color: var(--teal); text-decoration-thickness: 1px; text-underline-offset: 3
 
 .card + .bar { margin-top: 18px; }
 @media (max-width: 460px) { .top .logo > span, .top .logo b { display: none; } }
+.denied a { color: #0a5a62; }

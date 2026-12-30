@@ -66,7 +66,7 @@ service / on new http:Listener(8000, timeout = 180) {
         }
         time:Utc now = time:utcAddSeconds(time:utcNow(), 3600);
         int weekday = (<int>now[0] / 86400 + 3) % 7;                 // Monday = 0
-        string query = string `Context: today is ${day(now, 0)}, tomorrow ${day(now, 1)}, next week is ${day(now, 7 - weekday)} to ${day(now, 11 - weekday)}. ${q.about is string ? "The screen shows " + <string>q.about + ". " : ""}Answer in the language of the message below; if that is unclear, in ${q.lang == "sv" ? "Swedish" : "English"}.${"\n"}${q.message}`;
+        string query = string `Context: today is ${day(now, 0)}, tomorrow ${day(now, 1)}, next week is ${day(now, 7 - weekday)} to ${day(now, 11 - weekday)}. ${q.about is string ? "The screen shows " + <string>q.about + ". " : ""}Answer in ${swedish(q.message, q.lang) ? "Swedish" : "English"}, whatever language the tools use.${"\n"}${q.message}`;
         ai:Trace|ai:Error r = (check agent()).run(query, q.sessionId, ctx);
         ai:ChatAssistantMessage|ai:Error out = r is ai:Trace ? r.output : r;
         if out is ai:Error && out.toString().includes("malformed arguments") {        // the model sometimes writes arguments that are not JSON; one fresh attempt
@@ -127,6 +127,14 @@ isolated function traced(string asked) returns string {
         log:printDebug("no span to tag");
     }
     return id.matches(re `0*`) ? asked : id;
+}
+
+// The person's own words decide; the portal's language counts when they say nothing about it.
+isolated function swedish(string message, string? lang) returns boolean {
+    string m = " " + re `[^a-zåäö]+`.replaceAll(message.toLowerAscii(), " ") + " ";
+    int sv = re ` (jag|och|en|ett|det|på|för|till|är|vi|kan|behöver|vilka|när|nästa|hur|från|med|finns) `.findAll(m).length() + re `[åäö]`.findAll(m).length();
+    int en = re ` (i|and|the|a|an|is|for|to|we|can|need|which|when|next|how|from|with|are|my|what) `.findAll(m).length();
+    return sv == en ? lang == "sv" : sv > en;
 }
 
 isolated function day(time:Utc now, int plus) returns string => time:utcToString(time:utcAddSeconds(now, plus * 86400)).substring(0, 10);
