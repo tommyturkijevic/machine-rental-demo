@@ -32,7 +32,8 @@ async function frame(target) {
   }).catch(() => null);
 }
 async function say(p, name, kicker, title, body, { target = null, where = "br", ms } = {}) {
-  const area = target && await frame(target); if (target && !area) problem(`${name}: nothing to highlight`);
+  let area = target && await frame(target); for (let i = 0; target && !area && i < 20; i++) { await p.waitForTimeout(250); area = await frame(target); }      // the page may still be drawing
+  if (target && !area) problem(`${name}: nothing to highlight`);
   if (await p.evaluate((word) => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const e = w.currentNode.parentElement; if (w.currentNode.data.toUpperCase().includes(word) && !/^(SCRIPT|STYLE)$/.test(e?.tagName) && getComputedStyle(e).visibility !== "hidden") return true; } return false; }, OTHER)) problem(`${name}: the other company name is on screen`);
   await note(p, { kicker, title, body, area, where }); await snap(p, name); await wait(ms ?? Math.max(3200, plain(title + body).length * 48)); await clearNote(p);
 }
