@@ -1,8 +1,23 @@
-# Nordvik Maskinuthyrning: Choreo Labs machine rental demo (plan package)
+# Nordvik Maskinuthyrning: Choreo Labs machine rental demo
 
-**Status:** plan only. Nothing here has been built or run. This package is the brief Claude (Claude Code) builds from later.
-**Owner:** Tommy Turkijevic, Choreo Labs. **Prepared:** 30 Dec 2026 (Europe/Stockholm).
-**Template:** the dental lab partner portal plan (`/workspace/dental-lab-portal-demo/`), with the same stack, runtime and depth.
+A Swedish machine rental company, from booking request to invoice, with four AI agents that prepare the work and people who decide. Everything runs in Kubernetes on one laptop; only the language model is outside.
+
+```
+./up.sh            # start or repair everything
+demorun/run.sh     # recorded walkthrough, about 12 minutes
+./down.sh          # stop, all data stays
+```
+
+Before the first start, copy `.env.example` to `.env` and fill in `OPENROUTER_API_KEY` and the `CL_*` lines. `up.sh` generates all passwords. `.env` is never committed; hooks in `.githooks` refuse a commit or push that contains a secret. More in `docs/RUNBOOK.md`.
+
+| URL | What |
+|---|---|
+| http://portal.nordvik.localhost:8080 | Nordvik portal: `erik`, `anna`, `maria` (customers), `johan`, `karim`, `sara`, `peter`, `lena` (Nordvik) |
+| http://mail.nordvik.localhost:8080 | Mailpit, catches all mail |
+| http://console.amp.localhost:8080 | Choreo Labs Agent Manager, project "Nordvik" |
+| http://id.nordvik.localhost:8080 | ThunderID |
+
+All companies, people and machines are made up.
 
 ## What this is
 
@@ -33,10 +48,15 @@ A fully local demo of a Swedish machine and equipment rental business, **Nordvik
 
 Logo idea: a rounded square in navy with a teal excavator-arm / "N" monogram and an amber dot. Pixel refines it in `ux/brand/`.
 
-## Package contents
+## What is in this repository
 
 | File | What it is |
 |---|---|
+| `up.sh`, `down.sh` | Start and stop the demo |
+| `demorun/` | Recorded walkthrough with notes on screen |
+| `web/portal`, `services/`, `agents/` | The portal, `rental-core` with its database, and the agents |
+| `infra/`, `tools/`, `scripts/` | Kubernetes, ThunderID, gateway and Agent Manager setup; checks |
+| `docs/` | Runbook and verification log |
 | `README.md` | This overview |
 | `CLAUDE.md` | Build instructions for Claude: reading order, hard rules, phase order |
 | `RESEARCH.md` | Short notes on versions and carried-over facts, with sources |
@@ -51,16 +71,5 @@ Logo idea: a rounded square in navy with a teal excavator-arm / "N" monogram and
 | `DIAGRAM_BRIEF.md` | What Drawer should draw (4 diagrams) |
 | `UX_BRIEF.md` | Screens and flows Pixel should wireframe |
 | `.env.example` | Environment variables, including image placeholders to fill in at build time |
-| `ops/up.sh`, `ops/down.sh` | Script outlines (not working code) |
 | `ux/` | Placeholder for Pixel's wireframes, UX notes and brand assets |
 | `diagrams/` | Placeholder for Drawer's diagrams |
-
-## Planned URLs (after the build)
-
-| URL | What |
-|---|---|
-| `https://portal.nordvik.localhost:7443` | Nordvik portal |
-| `https://id.nordvik.localhost:7443` | ThunderID sign-in and console |
-| `https://api.nordvik.localhost:7443` | API Platform Gateway (REST and MCP proxy) |
-| `https://mail.nordvik.localhost:7443` | Mailpit UI |
-| `http://console.amp.localhost:8080` | Choreo Labs Agent Manager console |

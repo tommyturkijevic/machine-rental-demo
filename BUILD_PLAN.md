@@ -128,7 +128,7 @@ Acceptance:
 
 ## Phase 9: up.sh, down.sh, memory, rehearsal
 
-Tasks: finish scripts per `ops/` outlines; measure memory; rehearse `DEMO_SCRIPT.md`; update README run instructions.
+Tasks: finish `up.sh` and `down.sh`; measure memory; rehearse `DEMO_SCRIPT.md`; update README run instructions.
 
 Acceptance:
 - [ ] `./up.sh` brings everything up and passes the smoke test; a second run changes nothing.

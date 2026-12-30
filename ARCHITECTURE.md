@@ -1,5 +1,11 @@
 # ARCHITECTURE.md: Nordvik machine rental demo
 
+> **As built (30 Dec 2026).** The plan below differs from the running demo in these points; `docs/VERIFICATION_LOG.md` has the reasons.
+> - One entry point: `http://*.nordvik.localhost:8080`, through Agent Manager's own ingress. No Traefik, no mkcert, no port 7443.
+> - The browser calls `http://api.nordvik.localhost:8080/rental/v1`; agents call the gateway inside the cluster.
+> - The agents run where Agent Manager puts them (`dp-default-nordvik-…`), not in `rental-agents`.
+> - An agent's own trace ID in Agent Manager is also the trace ID in `audit_log`.
+
 Design proposal. Versions from `RESEARCH.md`. `# verify` marks anything not yet confirmed on the Mac.
 
 ## 1. Components

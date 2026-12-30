@@ -140,7 +140,7 @@ def agent(name):
     if not s.get("key"): s["key"] = api(A(name) + "/environments/default/api-keys", "POST", {"displayName": f"rental-core-{int(time.time())}"})["apiKey"]
     keep(name, s)
 def agents():
-        names = list(AGENTS)
+    names = list(AGENTS)
     with cf.ThreadPoolExecutor(2 if free() >= 20 else 1) as ex: list(ex.map(agent, names))      # two together only when the disk has room for both
     keys = STATE / "agent-keys.json"; keys.write_text(json.dumps({AGENTS[n][0]: state()[n]["key"] for n in names})); keys.chmod(0o600)
     egress(); say(f"4 agents built from {FOLDER}@{source()[2][:7]}")
