@@ -4,7 +4,7 @@ A Swedish machine rental company, from booking request to invoice, with four AI 
 
 ```
 ./up.sh            # start or repair everything
-demorun/run.sh     # recorded walkthrough, about 7 minutes
+demorun/run.sh     # recorded walkthrough, about 8 minutes
 ./down.sh          # stop, all data stays
 ```
 
